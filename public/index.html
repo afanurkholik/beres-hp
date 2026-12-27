@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- connect-src 'self': halaman ini tidak bisa mengirim data ke server lain -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self'; form-action 'none'">
+<title>Beres HP</title>
+<meta name="description" content="Pilih folder, cek file yang nggak kepake, pindahkan ke karantina.">
+<meta name="theme-color" content="#ffd60a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14130d);--ink:light-dark(#17160f,#f6f3e4);--soft:light-dark(#605d4d,#b5b09b);--line:light-dark(#e2dfd0,#38352a);--teal:light-dark(#075e66,#5cc9d2);--onteal:light-dark(#fff,#0c2326);--red:light-dark(#b3261e,#ff9a8f);--fill:light-dark(#fff0a3,#4a4110)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:34px;line-height:1.08;font-weight:800;letter-spacing:-.02em}h2{font-size:21px;line-height:1.2}
+.in{max-width:720px;margin:auto;padding:0 16px}
+button,select{font:inherit;color:inherit;min-height:44px;border-radius:10px;cursor:pointer}
+button{border:0;background:none;padding:8px 14px;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.main{background:var(--teal);color:var(--onteal)}.line{border:1.5px solid currentColor}
+select{border:1.5px solid var(--line);background:var(--bg);padding:8px 10px;width:100%}
+.small{font-size:14px;color:var(--soft)}.row{display:flex;gap:10px;flex-wrap:wrap}
+dialog{border:0;border-radius:18px;padding:22px;width:min(460px,calc(100% - 24px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* kepala */
+header{background:#ffd60a;color:#17160f;padding:22px 0 26px}
+header .main{background:#17160f;color:#fff}
+header svg{display:block;width:100%;max-width:420px;margin:10px auto 4px}
+header p{margin-top:8px;max-width:56ch}
+header .stack{display:grid;gap:10px;margin-top:18px}
+header .stack button{min-height:52px}
+.msg{background:#17160f;color:#fff;padding:12px 14px;border-radius:10px;margin-top:14px}
+/* panduan */
+#guide{padding:26px 0 40px}#guide dl{margin:14px 0 0}#guide dt{font-weight:700;margin-top:16px}#guide dd{margin:2px 0 0;color:var(--soft)}
+code{overflow-wrap:anywhere;color:var(--ink);font-size:.93em}
+/* hasil */
+nav{display:flex;border-bottom:1.5px solid var(--line)}nav button{flex:1;border-radius:0;border-bottom:4px solid transparent}nav button[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+.cats{display:grid;gap:6px;margin:16px 0}
+.cat{position:relative;display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;border:1.5px solid var(--line);overflow:hidden;font-weight:500}
+.cat i{position:absolute;inset:0 auto 0 0;background:var(--fill)}.cat span,.cat b{position:relative}.cat b{white-space:nowrap}
+.cat[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--teal)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}.opts label{font-size:14px;color:var(--soft)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}
+.list{list-style:none;margin:0;padding:0 0 120px}
+.list li{display:grid;grid-template-columns:44px 56px minmax(0,1fr);gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.list input{width:22px;height:22px;margin:11px;accent-color:var(--teal)}
+.th{width:56px;height:56px;min-height:0;padding:0;border-radius:8px;background:var(--fill);font-size:13px;overflow:hidden;display:grid;place-items:center}.th canvas{width:56px;height:56px;display:block}
+.nm{overflow-wrap:anywhere;line-height:1.3;font-weight:500}.list .small{overflow-wrap:anywhere;line-height:1.35}
+.act{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1.5px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:2}
+.act .in{display:flex;justify-content:space-between;align-items:center;gap:12px}
+/* dialog */
+#view .pv{background:#000;border-radius:12px;min-height:180px;display:grid;place-items:center;color:#fff;margin:0 0 12px;overflow:hidden;text-align:center;padding:4px}#view img,#view video{max-width:100%;max-height:52vh;display:block}#view audio{width:94%}
+dialog .row{margin-top:18px}dialog .row button{flex:1 1 auto}
+progress{width:100%;height:14px;accent-color:var(--teal);margin-top:14px}
+#toast{position:fixed;inset:auto 16px 96px;margin:auto;max-width:520px;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;z-index:5}
+</style></head><body>
+<header><div class="in">
+ <div id="intro">
+  <h1>Beresin folder HP yang penuh</h1>
+  <p>Pilih satu folder, cek file yang kemungkinan nggak kepake, lalu pindahkan ke karantina. Semua diproses di HP kamu.</p>
+  <svg viewBox="0 0 420 190" aria-hidden="true"><g stroke="#17160f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+   <rect x="34" y="10" width="112" height="172" rx="16" fill="#fff"/><path d="M78 22h24" fill="none"/>
+   <rect x="48" y="38" width="38" height="38" rx="5" fill="#5cc9d2"/><rect x="94" y="38" width="38" height="38" rx="5" fill="#fff"/><rect x="48" y="84" width="38" height="38" rx="5" fill="#fff"/><rect x="94" y="84" width="38" height="38" rx="5" fill="#ff7a59" /><rect x="48" y="130" width="38" height="38" rx="5" fill="#ff7a59"/>
+   <path d="M56 68l9-12 7 8 5-5 5 9" fill="none"/><path d="M107 94v18l15-9z" fill="#fff"/>
+   <path d="M164 92c22-34 52-42 84-24m-4-14 5 15-15 4" fill="none" stroke-dasharray="1 0"/>
+   <g transform="rotate(14 285 58)"><rect x="266" y="36" width="38" height="44" rx="5" fill="#ff7a59"/><path d="M275 52h20M275 63h12"/></g>
+   <g transform="rotate(-12 344 50)"><rect x="326" y="26" width="38" height="44" rx="5" fill="#fff"/><path d="M335 42h20M335 53h20"/></g>
+   <path d="M252 104h138l-12 78H264z" fill="#0a7c86"/><path d="M242 104h158" /><path d="M300 134h42" stroke="#fff"/></g></svg>
+  <div class="stack">
+   <button class="main" id="pick">Pilih folder</button>
+   <button class="line" id="again" hidden></button>
+   <button class="line" id="demo">Coba dulu pakai file contoh</button>
+   <button class="line" id="loose">Cek file satuan (cuma daftar)</button>
+   <input type="file" id="files" multiple hidden>
+  </div>
+ </div>
+ <div id="sum" hidden><h1 id="big"></h1><p id="sub"></p><div class="row" style="margin-top:14px"><button class="line" id="home">Ganti folder</button><button class="line" id="rescan">Pindai ulang</button></div></div>
+ <div class="msg" id="msg" role="alert" hidden></div>
+</div></header>
+
+<section id="guide"><div class="in"><h2>Folder yang enak dimulai</h2>
+<dl><dt>Media WhatsApp</dt><dd>Buka <code>Android / media / com.whatsapp / WhatsApp / Media</code>, atau pilih salah satu isinya. File yang dipindah nggak bisa dibuka lagi dari chat.</dd>
+<dt>Foto, video, screenshot</dt><dd><code>DCIM</code>, <code>Pictures</code>, atau <code>Movies</code>. Hasil export CapCut biasanya ada di salah satunya.</dd>
+<dt>Download</dt><dd>Android mengunci folder Download utama. Buat subfolder di dalamnya lewat File Manager, pindahkan isinya ke sana, lalu pilih subfolder itu. Atau pakai “Cek file satuan” untuk lihat daftarnya saja.</dd>
+<dt>“Lama” dihitung dari mana</dt><dd>Dari tanggal di nama file atau terakhir diubah. Browser nggak bisa tahu kapan file terakhir kamu buka, jadi tetap cek sebelum memindahkan.</dd></dl></div></section>
+
+<main id="app" hidden><nav class="in"><button id="t1" aria-pressed="true">Saran</button><button id="t2" aria-pressed="false">Karantina</button></nav>
+<div class="in" id="p1"><div class="cats" id="cats"></div>
+ <div class="opts"><label for="age">Dianggap lama<select id="age"><option value="30">lebih dari 1 bulan<option value="90" selected>lebih dari 3 bulan<option value="180">lebih dari 6 bulan<option value="365">lebih dari 1 tahun</select></label>
+ <label for="bigv">Video besar<select id="bigv"><option value="10">10 MB ke atas<option value="50" selected>50 MB ke atas<option value="200">200 MB ke atas</select></label>
+ <label for="sort">Urutkan<select id="sort"><option value="size">paling besar<option value="old">paling lama<option value="name">nama</select></label></div>
+ <div class="bar"><h2 id="lt"></h2><button id="all" style="color:var(--teal)"></button></div><ul class="list" id="list"></ul></div>
+<div class="in" id="p2" hidden><p style="margin:18px 0 12px" id="qinfo"></p><div class="row" id="qact"><button class="line" id="qall">Pilih semua</button><button class="line" id="q7" style="color:var(--red)">Hapus yang sudah 7 hari</button><button class="line" id="qdel" style="color:var(--red)">Kosongkan karantina</button></div><ul class="list" id="qlist" style="margin-top:14px"></ul></div>
+<div class="act" id="act" hidden><div class="in"><span id="cnt"></span><button class="main" id="go"></button></div></div></main>
+
+<dialog id="view"><div class="pv" id="pv"></div><p class="nm" id="vn"></p><p class="small" id="vi"></p><div class="row"><button class="line" id="keep">Simpan</button><button class="main" id="toss">Pilih</button></div><div class="row" style="margin-top:8px"><button id="vx">Tutup</button></div></dialog>
+<dialog id="ask"><h2 id="ah"></h2><p id="ap" style="margin-top:10px;white-space:pre-line"></p><div class="row"><button class="line" id="no">Batal</button><button class="main" id="yes"></button></div></dialog>
+<dialog id="work"><h2 id="wh"></h2><p id="wp" class="small" style="margin-top:8px;overflow-wrap:anywhere"></p><progress id="wb"></progress><div class="row"><button class="line" id="stop">Berhenti</button></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>{
+const $=i=>document.getElementById(i), QD='_Karantina Beres HP', DAY=864e5, PAGE=80;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const size=b=>{const u=['B','KB','MB','GB','TB'];let i=0;while(b>=1000&&i<4){b/=1000;i++}return b.toLocaleString('id-ID',{maximumFractionDigits:i>2?2:i>1?1:0})+' '+u[i]};
+const num=n=>n.toLocaleString('id-ID'), sum=a=>a.reduce((t,f)=>t+f.size,0);
+const day=t=>new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+let root=null,items=[],quar=[],sel=new Set(),cat='all',shown=PAGE,tab=1,stop=false,skipped=0,busy=false,cur=[],vi=0,url=null;
+
+/* ---------- Mengenali file ---------- */
+const ext=n=>(n.match(/\.([a-z0-9]{1,8})$/i)||['',''])[1].toLowerCase();
+const T={img:/^(jpe?g|png|webp|gif|heic|heif|bmp|avif)$/,vid:/^(mp4|mkv|mov|3gp|webm|avi|m4v)$/,aud:/^(mp3|m4a|opus|ogg|wav|aac|amr|flac)$/,doc:/^(pdf|docx?|xlsx?|pptx?|txt|csv|rtf|odt|epub)$/,arc:/^(apk|xapk|apks|apkm|zip|rar|7z|tar|gz)$/};
+const kind=n=>Object.keys(T).find(k=>T[k].test(ext(n)))||'';
+const nameDate=n=>{const m=n.match(/(?:^|\D)(20[0-3]\d)[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])(?=\D|$)/);return m?+new Date(+m[1],m[2]-1,+m[3]):0};
+const isProtected=p=>/(^|\/)(Databases|Backups)\//i.test(p)||/\.crypt\d*$/i.test(p)||/(^|\/)\.nomedia$/i.test(p);
+const make=(file,path,handle,dir)=>{const d=nameDate(file.name);return{name:file.name,path,size:file.size,date:d&&d<file.lastModified?d:file.lastModified,mtime:file.lastModified,file,handle,dir,kind:kind(file.name),dup:0,keep:false}};
+const old=f=>Date.now()-f.date>$('age').value*DAY;
+const isWA=f=>/whatsapp/i.test((root?root.name+'/':'')+f.path)||/-WA\d{4}/.test(f.name);
+const isSS=f=>f.kind=='img'&&/screenshot|screen_shot|tangkapan/i.test(f.path);
+const CATS=[
+ ['dup','File dobel',f=>f.dup&&!f.keep],
+ ['wa','Media WhatsApp lama',f=>isWA(f)&&f.kind&&old(f)],
+ ['vid','Video besar',f=>f.kind=='vid'&&f.size>=$('bigv').value*1e6],
+ ['ss','Screenshot lama',f=>isSS(f)&&old(f)],
+ ['arc','APK dan ZIP',f=>f.kind=='arc'],
+ ['doc','Dokumen lama',f=>f.kind=='doc'&&old(f)],
+ ['junk','Sisa sementara dan file kosong',f=>f.size==0||/\.(tmp|temp|crdownload|part|partial|download)$/i.test(f.name)]];
+const why=f=>CATS.filter(c=>c[2](f)).map(c=>c[0]=='dup'?'Sama persis dengan '+items.find(x=>x.dup==f.dup&&x.keep)?.path:c[1]);
+
+/* ---------- Dialog kecil ---------- */
+const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,6000)};
+const fail=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+const ask=(h,p,y,danger)=>new Promise(r=>{$('ah').textContent=h;$('ap').textContent=p;$('yes').textContent=y;$('yes').style.background=danger?'var(--red)':'';const d=$('ask');d.returnValue='';d.onclose=()=>r(d.returnValue=='y');d.showModal()});
+$('yes').onclick=()=>$('ask').close('y');$('no').onclick=()=>$('ask').close('');
+let lock=null;
+const start=async h=>{busy=true;stop=false;$('wh').textContent=h;$('wp').textContent='';$('wb').removeAttribute('value');$('stop').disabled=false;$('work').showModal();try{lock=await navigator.wakeLock?.request('screen')}catch{}};
+const end=()=>{busy=false;$('work').close();lock?.release?.().catch(()=>{});lock=null};
+const step=(t,a,b)=>{$('wp').textContent=t;if(b){$('wb').max=b;$('wb').value=a}};
+$('stop').onclick=()=>{stop=true;$('stop').disabled=true;$('wp').textContent='Berhenti setelah langkah ini selesai…'};
+$('work').oncancel=e=>e.preventDefault();
+addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
+
+/* ---------- Pindai ---------- */
+async function pool(list,n,fn){let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<list.length&&!stop)await fn(list[i++])}))}
+async function walk(dir,pre,out){
+  const hs=[];
+  try{for await(const h of dir.values())hs.push(h)}catch{skipped++;return}
+  await pool(hs.filter(h=>h.kind=='file'),8,async h=>{const p=pre+h.name;if(isProtected(p))return;try{out.push(make(await h.getFile(),p,h,dir));if(out.length%25==0)step(num(out.length)+' file ditemukan')}catch{skipped++}});
+  for(const h of hs)if(h.kind=='directory'&&!stop&&!(pre==''&&h.name==QD))await walk(h,pre+h.name+'/',out);
+}
+const hex=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await b.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
+const K=65536,sample=f=>f.size<=3*K?hex(f):hex(new Blob([f.slice(0,K),f.slice(Math.floor(f.size/2),Math.floor(f.size/2)+K),f.slice(-K)]));
+async function same(a,b){ // bandingkan seluruh isi, sepotong demi sepotong
+  if(a.size<=3*K)return true;
+  const C=4<<20;for(let o=0;o<a.size;o+=C){if(stop)return false;const[x,y]=(await Promise.all([a.slice(o,o+C).arrayBuffer(),b.slice(o,o+C).arrayBuffer()])).map(v=>new Uint8Array(v));for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false}
+  return true}
+async function findDup(){
+  const by=new Map();for(const f of items)if(f.size)(by.get(f.size)||by.set(f.size,[]).get(f.size)).push(f);
+  const gs=[...by.values()].filter(g=>g.length>1),n=gs.reduce((t,g)=>t+g.length,0);let k=0,id=0;
+  $('wh').textContent='Mencari file dobel';
+  for(const g of gs){const m=new Map();
+    for(const f of g){if(stop)return;step(f.name,++k,n);try{const h=await sample(f.file);(m.get(h)||m.set(h,[]).get(h)).push(f)}catch{skipped++}}
+    for(let c of m.values())while(c.length>1&&!stop){const a=c[0],yes=[a],rest=[];for(const f of c.slice(1)){step(f.name,k,n);try{(await same(a.file,f.file)?yes:rest).push(f)}catch{skipped++}}
+      if(yes.length>1&&!stop){id++;const s=f=>(/(^|\/)(Sent|\.Statuses|Private)\/|\(\d+\)|copy|salinan/i.test(f.path)?1:0);yes.sort((a,b)=>s(a)-s(b)||a.date-b.date||a.path.length-b.path.length);yes.forEach((f,i)=>{f.dup=id;f.keep=i==0})}
+      c=rest}}
+}
+async function scan(){
+  fail('');items=[];sel.clear();skipped=0;cat='all';tab=1;await start('Membaca folder');
+  try{await walk(root,'',items);if(!stop)await findDup();await loadQ()}finally{end()}
+  show();if(stop)toast('Pindai dihentikan, jadi daftarnya belum lengkap.');else if(skipped)toast(num(skipped)+' file atau folder nggak bisa dibaca, jadi dilewati.')
+}
+async function loadQ(){quar=[];if(!root)return;try{const q=await root.getDirectoryHandle(QD);const go=async(d,p)=>{for await(const h of d.values()){if(h.kind=='file'){const f=await h.getFile();quar.push({...make(f,p+h.name,h,d),date:f.lastModified})}else await go(h,p+h.name+'/')}};await go(q,'')}catch(e){if(e.name!='NotFoundError')toast('Sebagian isi karantina nggak bisa dibaca.')}}
+
+/* ---------- Pindah, balikin, hapus ---------- */
+async function into(base,path){let d=base;for(const p of path.split('/').slice(0,-1))d=await d.getDirectoryHandle(p,{create:true});return d}
+const has=async(d,n)=>{try{await d.getFileHandle(n);return true}catch(e){if(e.name=='NotFoundError')return false;throw e}};
+async function move(f,base){ // salin, cocokkan ukuran, baru hapus aslinya
+  const d=await into(base,f.path);let n=f.name;const e=ext(n)?'.'+n.split('.').pop():'',b=e?n.slice(0,-e.length):n;
+  for(let i=2;await has(d,n);i++)n=b+' ('+i+')'+e;
+  const src=await f.handle.getFile();if(src.size!==f.size)throw new Error('berubah');
+  const h=await d.getFileHandle(n,{create:true});
+  try{await src.stream().pipeTo(await h.createWritable());if((await h.getFile()).size!==src.size)throw new Error('ukuran beda')}
+  catch(x){try{await d.removeEntry(h.name)}catch{}throw x}
+  await f.dir.removeEntry(f.handle.name)}
+async function run(title,list,fn){
+  await start(title);const ok=[],bad=[];let full=false;
+  try{for(const f of list){if(stop)break;step(f.name,ok.length+bad.length,list.length);try{await fn(f);ok.push(f)}catch(e){console.warn(f.path,e);bad.push(f);if(e.name=='QuotaExceededError'){full=true;break}}}
+  await loadQ()}finally{end()}
+  return{ok,bad,full}}
+const tail=r=>(r.full?' Memori nggak cukup untuk menyalin file berikutnya. Kosongkan karantina dulu, lalu lanjutkan.':r.bad.length?' '+num(r.bad.length)+' gagal dan tetap di tempatnya.':'');
+async function quarantine(){
+  const l=items.filter(f=>sel.has(f)).sort((a,b)=>a.size-b.size); // kecil dulu: butuh ruang sementara paling sedikit
+  const groups=new Set(l.filter(f=>f.dup).map(f=>f.dup)),gone=[...groups].filter(g=>items.filter(f=>f.dup==g).every(f=>sel.has(f))).length;
+  if(!await ask('Pindahkan '+num(l.length)+' file?','Total '+size(sum(l))+' pindah ke folder “'+QD+'”. Memori baru lega setelah karantina dikosongkan.'+(gone?'\n\nPerhatian: untuk '+num(gone)+' kelompok file dobel, semua salinannya ikut kamu pilih.':'')+(l.some(isWA)?'\n\nMedia WhatsApp yang dipindah nggak bisa dibuka dari chat.':''),'Pindahkan'))return;
+  let q;try{q=await root.getDirectoryHandle(QD,{create:true})}catch{return fail('Folder ini nggak bisa ditulisi. Pilih folder lain, atau izinkan Chrome mengubah file saat diminta.')}
+  const r=await run('Memindahkan ke karantina',l,f=>move(f,q)),s=new Set(r.ok);
+  items=items.filter(f=>!s.has(f));sel.clear();regroup();show();toast(num(r.ok.length)+' file ('+size(sum(r.ok))+') masuk karantina.'+tail(r))}
+function regroup(){for(const g of new Set(items.map(f=>f.dup)))if(g){const m=items.filter(f=>f.dup==g);if(m.length<2)m.forEach(f=>{f.dup=0;f.keep=false});else if(!m.some(f=>f.keep))m[0].keep=true}}
+async function restore(){const l=quar.filter(f=>sel.has(f)),r=await run('Membalikkan file',l,f=>move(f,root));for(const f of r.ok)f.back=1;sel.clear();const n=r.ok.length;toast(num(n)+' file balik ke folder asal.'+tail(r));if(n){await scanQuiet()}show()}
+async function scanQuiet(){await start('Memperbarui daftar');items=[];try{await walk(root,'',items);await findDup();await loadQ()}finally{end()}}
+async function wipe(l){if(!l.length)return toast('Belum ada yang sudah 7 hari di karantina.');
+  if(!await ask('Hapus '+num(l.length)+' file selamanya?',size(sum(l))+' akan dihapus permanen dan nggak bisa dibalikin.','Hapus permanen',true))return;
+  const r=await run('Menghapus permanen',l,f=>f.dir.removeEntry(f.handle.name));
+  if(!quar.length)try{await root.removeEntry(QD,{recursive:true})}catch{}
+  sel.clear();show();toast(size(sum(r.ok))+' sudah lega.'+tail(r))}
+
+/* ---------- Tampilan ---------- */
+const filt=()=>cat=='all'?items.filter(f=>CATS.some(c=>c[2](f))):cat=='every'?items:items.filter(CATS.find(c=>c[0]==cat)[2]);
+const order=a=>[...a].sort({size:(a,b)=>b.size-a.size,old:(a,b)=>a.date-b.date,name:(a,b)=>a.name.localeCompare(b.name)}[$('sort').value]);
+let io=null;
+const li=(f,i,q)=>`<li><input type="checkbox" data-i="${i}" ${sel.has(f)?'checked':''} aria-label="Pilih ${esc(f.name)}"><button class="th" data-v="${i}" aria-label="Lihat ${esc(f.name)}">${esc((ext(f.name)||'file').slice(0,4).toUpperCase())}</button><div><div class="nm">${esc(f.name)}</div><div class="small">${size(f.size)}, ${q?'masuk karantina ':''}${day(f.date)}<br>${esc(q?'Asal: '+(f.path.split('/').slice(0,-1).join('/')||'folder utama'):why(f).join('. ')||f.path.split('/').slice(0,-1).join('/')||'Folder utama')}</div></div></li>`;
+function show(){
+  $('intro').hidden=$('guide').hidden=true;$('sum').hidden=$('app').hidden=false;$('rescan').hidden=!root;$('t2').hidden=!root;
+  const any=items.filter(f=>CATS.some(c=>c[2](f))),max=Math.max(1,sum(any));
+  $('big').textContent=any.length?size(sum(any))+' layak kamu cek':'Folder ini sudah rapi';
+  $('sub').textContent=(root?'Di “'+root.name+'”':'File pilihan')+': '+num(items.length)+' file, total '+size(sum(items))+'.';
+  $('t1').setAttribute('aria-pressed',tab==1);$('t2').setAttribute('aria-pressed',tab==2);$('t2').textContent='Karantina'+(quar.length?' ('+size(sum(quar))+')':'');
+  $('p1').hidden=tab!=1;$('p2').hidden=tab!=2;
+  const cs=[['all','Semua saran',any],...CATS.map(c=>[c[0],c[1],items.filter(c[2])]).filter(c=>c[2].length),['every','Semua file di folder',items]];
+  if(!cs.some(c=>c[0]==cat))cat='all';
+  $('cats').innerHTML=cs.map(([k,n,l])=>`<button class="cat" data-c="${k}" aria-pressed="${k==cat}"><i style="width:${k=='every'||k=='all'?0:sum(l)/max*100}%"></i><span>${n}</span><b>${num(l.length)} file, ${size(sum(l))}</b></button>`).join('');
+  list()}
+function list(){
+  cur=tab==1?order(filt()):[...quar].sort((a,b)=>b.size-a.size);
+  const box=tab==1?$('list'):$('qlist'),part=cur.slice(0,shown);
+  box.innerHTML=part.map((f,i)=>li(f,i,tab==2)).join('')+(cur.length>shown?`<li style="display:block;text-align:center"><button class="line" data-more>Tampilkan lagi (${num(cur.length-shown)} tersisa)</button></li>`:'');
+  if(tab==1){$('lt').textContent=cur.length?num(cur.length)+' file':'Nggak ada file di sini'}
+  else{$('qinfo').textContent=quar.length?'Isinya '+num(quar.length)+' file, '+size(sum(quar))+'. File masih memakan memori sampai dihapus dari sini.':'Karantina kosong. File yang kamu pindahkan akan muncul di sini dan masih bisa dibalikin.';$('qact').hidden=!quar.length}
+  io?.disconnect();io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);thumb(e.target,cur[e.target.dataset.v])}},{rootMargin:'200px'});
+  part.forEach((f,i)=>{if(f.kind=='img')io.observe(box.querySelector(`[data-v="${i}"]`))});act()}
+async function thumb(b,f){try{const m=await createImageBitmap(f.file,{resizeWidth:112,resizeQuality:'low'}),c=document.createElement('canvas');c.width=c.height=112;const s=Math.max(112/m.width,112/m.height);c.getContext('2d').drawImage(m,(112-m.width*s)/2,(112-m.height*s)/2,m.width*s,m.height*s);m.close();b.replaceChildren(c)}catch{}}
+const target=()=>cur.filter(f=>!(cat=='dup'&&f.keep));
+function act(){const l=[...sel],t=target(),every=t.length&&t.every(f=>sel.has(f));$('act').hidden=!l.length;$('cnt').textContent=num(l.length)+' file, '+size(sum(l));$('go').textContent=tab==2?'Balikin':root?'Ke karantina':'Salin daftar';
+  $('all').hidden=!cur.length;$('all').textContent=every?'Batal pilih':'Pilih semua';$('qall').textContent=every?'Batal pilih':'Pilih semua'}
+const toggleAll=()=>{const t=target(),e=t.every(f=>sel.has(f));t.forEach(f=>e?sel.delete(f):sel.add(f));list()};
+$('all').onclick=$('qall').onclick=toggleAll;
+$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;shown=PAGE;show();$('lt').scrollIntoView({block:'start'})}};
+for(const i of['age','bigv','sort'])$(i).onchange=()=>{shown=PAGE;show()};
+for(const i of['list','qlist']){$(i).onchange=e=>{const f=cur[e.target.dataset.i];e.target.checked?sel.add(f):sel.delete(f);act()};
+  $(i).onclick=e=>{if(e.target.closest('[data-more]')){shown+=PAGE;return list()}const v=e.target.closest('[data-v]');if(v)view(+v.dataset.v)}}
+$('t1').onclick=()=>{tab=1;sel.clear();shown=PAGE;show()};$('t2').onclick=()=>{tab=2;sel.clear();shown=PAGE;show()};
+$('go').onclick=async()=>{if(tab==2)return restore();if(root)return quarantine();
+  try{await navigator.clipboard.writeText([...sel].map(f=>f.name+' ('+size(f.size)+')').join('\n'));toast('Daftar tersalin. Hapus filenya lewat File Manager.')}catch{toast('Browser menolak menyalin daftar.')}};
+$('q7').onclick=()=>wipe(quar.filter(f=>Date.now()-f.date>7*DAY));$('qdel').onclick=()=>wipe(quar);
+const free=()=>{if(url)URL.revokeObjectURL(url);url=null;$('pv').replaceChildren()};
+function view(i){if(i>=cur.length)return $('view').close();vi=i;free();const f=cur[i];const t={img:'img',vid:'video',aud:'audio'}[f.kind];
+  if(t){const x=document.createElement(t);url=URL.createObjectURL(f.file);x.src=url;if(t!='img')x.controls=true;x.onerror=()=>{$('pv').textContent='Pratinjau nggak bisa dibuka'};$('pv').append(x)}else $('pv').textContent='Buka lewat File Manager untuk lihat isinya';
+  $('vn').textContent=f.name;$('vi').textContent=size(f.size)+', '+day(f.date)+', '+f.path;$('keep').textContent=tab==2?'Lewati':'Simpan';$('toss').textContent=tab==2?'Pilih, balikin':'Pilih, lanjut';if(!$('view').open)$('view').showModal()}
+$('keep').onclick=()=>{sel.delete(cur[vi]);view(vi+1)};$('toss').onclick=()=>{sel.add(cur[vi]);view(vi+1)};$('vx').onclick=()=>$('view').close();$('view').onclose=()=>{free();list()};
+
+/* ---------- Masuk ---------- */
+const db=(m,f)=>new Promise((r,j)=>{const o=indexedDB.open('beres-hp',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=()=>j(o.error);o.onsuccess=()=>{const q=f(o.result.transaction('k',m).objectStore('k'));q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)}});
+const can='showDirectoryPicker'in self;
+async function open(h){root=h;try{await db('readwrite',s=>s.put(h,'last'))}catch{}await scan()}
+$('pick').onclick=async()=>{fail('');if(!can)return fail('Browser ini belum bisa membuka folder. Pakai Chrome terbaru di Android, lewat alamat https.');
+  let h;try{h=await showDirectoryPicker({mode:'readwrite',id:'beres'})}catch(e){if(e.name!='AbortError')fail('Folder itu nggak bisa dibuka. Coba folder lain atau subfoldernya.');return}
+  await open(h)};
+$('again').onclick=async()=>{const h=$('again').h;try{if(await h.requestPermission({mode:'readwrite'})=='granted')return await open(h)}catch{}fail('Izin folder itu sudah nggak berlaku. Tekan “Pilih folder” untuk memilih lagi.')};
+$('loose').onclick=()=>$('files').click();
+$('files').onchange=async e=>{const l=[...e.target.files];e.target.value='';if(!l.length)return;root=null;quar=[];sel.clear();cat='all';tab=1;skipped=0;items=l.map(f=>make(f,f.name));await start('Mencari file dobel');try{await findDup()}finally{end()}show()};
+$('home').onclick=()=>{sel.clear();items=[];quar=[];$('intro').hidden=$('guide').hidden=false;$('sum').hidden=$('app').hidden=true;fail('');last();scrollTo(0,0)};
+$('rescan').onclick=()=>scan();
+$('demo').onclick=async()=>{fail('');await start('Menyiapkan file contoh');
+  try{const o=await navigator.storage.getDirectory();try{await o.removeEntry('Folder contoh',{recursive:true})}catch{}
+    const d=await o.getDirectoryHandle('Folder contoh',{create:true});
+    const put=async(p,b)=>{const x=await into(d,p),h=await x.getFileHandle(p.split('/').pop(),{create:true}),w=await h.createWritable();await w.write(b);await w.close()};
+    const pic=(c,t)=>new Promise(r=>{const k=document.createElement('canvas');k.width=480;k.height=640;const g=k.getContext('2d');g.fillStyle=c;g.fillRect(0,0,480,640);g.fillStyle='#17160f';g.font='700 46px sans-serif';g.fillText(t,40,320);k.toBlob(r,'image/png')});
+    const a=await pic('#5cc9d2','Foto grup'),v=new Uint8Array(12e6).fill(7),v2=new Uint8Array(15e6).fill(9);
+    await put('WhatsApp/Media/IMG-20260105-WA0001.png',a);await put('WhatsApp/Media/Sent/IMG-20260105-WA0001.png',a);await put('WhatsApp/Media/IMG-20251220-WA0044.png',await pic('#ffd60a','Selamat pagi'));
+    await put('Movies/export_final.mp4',v);await put('Movies/export_final (1).mp4',v);await put('Movies/b-roll mentah.mp4',v2);
+    await put('Screenshots/Screenshot_20260211_091500.png',await pic('#ff7a59','Screenshot'));await put('Dokumen/Modul kelas 20260110.pdf',new Uint8Array(9e5));await put('Dokumen/aplikasi-lama.apk',new Uint8Array(4e6));await put('Dokumen/unduhan.crdownload',new Uint8Array(0));await put('Foto/liburan.png',await pic('#ffffff','Liburan'));
+    root=d;$('bigv').value='10'}catch{end();return fail('File contoh nggak bisa dibuat di browser ini.')}
+  end();await scan();toast('Ini file contoh, bukan isi HP kamu. Bebas dicoba.')};
+async function last(){try{const h=await db('readonly',s=>s.get('last'));if(h&&can){$('again').h=h;$('again').textContent='Buka lagi folder '+h.name;$('again').hidden=false}}catch{}}
+last();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
