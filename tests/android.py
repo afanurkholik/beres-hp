@@ -5,7 +5,7 @@ import websocket
 from PIL import Image
 
 OUT = 'hasil'; os.makedirs(OUT, exist_ok=True)
-QD = '_Karantina Beres HP'
+QD = '_Karantina'
 log_f = open(f'{OUT}/log.txt', 'w'); results = []; shot_n = 0
 def log(*a):
     print(*a, flush=True); print(*a, file=log_f, flush=True)
@@ -111,26 +111,27 @@ def files(base):
 def eq(a, b, m):
     if a != b: raise AssertionError(f'{m}\n  dapat: {a}\n  harusnya: {b}')
 
-def flow(label, base, parts, protected=()):
+def flow(label, base, parts, protected=(), toolong=()):
     pg = Page(); pg.js("location.reload()"); time.sleep(3); pg = Page()
-    first = files(base); mine = {k: v for k, v in first.items() if k not in protected}; keep = {k: first[k] for k in protected}
+    first = files(base); stay = {k: first[k] for k in (*protected, *toolong)}; mine = {k: v for k, v in first.items() if k not in stay}
+    def split():
+        now = files(base); q = {k: v for k, v in now.items() if k.startswith(QD + '/')}
+        return {k: v for k, v in now.items() if k not in q}, sorted(v for k, v in q.items() if not k.endswith('/_asal_.txt'))
     choose(pg, parts, label)
     if not use(pg, label): raise RuntimeError('folder tidak bisa dipilih')
     t = time.time(); pg.idle(); shot(label + '-hasil')
     log('  ringkasan:', pg.text('#sub'), '|', pg.text('#cats').replace('\n', ' '), f'| {time.time()-t:.1f} dtk')
-    assert f': {len(mine)} file' in pg.text('#sub'), f'jumlah file salah, harusnya {len(mine)}'
+    n = len(first) - len(protected); assert f': {n} file' in pg.text('#sub'), f'jumlah file salah, harusnya {n}'
     def quarantine():
         pg.click('#t1'); pg.click('[data-c=every]'); pg.click('#all'); pg.click('#go'); pg.click('#yes'); time.sleep(1)
-        for _ in range(3): # Chrome bisa minta izin tulis sekali lagi
-            n = match(nodes(), ALLOW)
-            if n: tap(n); time.sleep(1)
-        pg.idle(); log('  ', pg.text('#toast'))
+        pg.idle(); log('  ', pg.text('#toast'), '|', pg.text('#msg'))
     quarantine(); shot(label + '-karantina')
-    eq(files(base), {**keep, **{QD + '/' + k: v for k, v in mine.items()}}, 'isi karantina')
+    eq(split(), (stay, sorted(mine.values())), 'isi karantina')
+    if toolong: assert f'{len(toolong)} file dilewati' in pg.text('#msg'), 'tidak ada pesan file dilewati'
     pg.click('#t2'); shot(label + '-daftar-karantina'); pg.click('#qall'); pg.click('#go'); time.sleep(1); pg.idle(); log('  ', pg.text('#toast'))
-    eq(files(base), first, 'file yang dibalikin')
+    eq(split(), (first, []), 'file yang dibalikin')
     quarantine(); pg.click('#t2'); pg.click('#qdel'); pg.click('#yes'); time.sleep(1); pg.idle(); log('  ', pg.text('#toast'))
-    eq(files(base), keep, 'setelah hapus permanen'); shot(label + '-selesai')
+    eq(split(), (stay, []), 'setelah hapus permanen'); shot(label + '-selesai')
     assert 'sudah lega' in pg.text('#toast') and 'Karantina kosong' in pg.text('#qinfo'), 'layar tidak diperbarui setelah hapus permanen'
 
 def case(name, fn):
@@ -153,6 +154,7 @@ def push(path, data, old=False):
     if old: sh(f"touch -d '2026-01-05 10:00:00' '{path}'", check=False)
 def jpg(c):
     b = io.BytesIO(); Image.effect_noise((900, 1200), 60).convert('RGB').save(b, 'JPEG'); return b.getvalue()
+LONG = 'WhatsApp Documents/Laporan kegiatan pelatihan digital marketing angkatan kedua revisi final banget.pdf'
 def main():
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8080', '-d', 'public'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     a = jpg(1); vid = os.urandom(60_000_000); same = bytearray(vid[:3_000_000]); diff = bytearray(same); diff[700_000] ^= 1
@@ -162,6 +164,7 @@ def main():
     push(P + '/catatan.crdownload', b'abc'); push(P + '/Modul kelas.pdf', b'%PDF-1.4 uji', True)
     push(W + '/WhatsApp Images/IMG-20260105-WA0001.jpg', a, True); push(W + '/WhatsApp Images/Sent/IMG-20260105-WA0001.jpg', a, True)
     push(W + '/WhatsApp Video/VID-20260105-WA0002.mp4', vid[:9_000_000]); push(W + '/Databases/msgstore.db.crypt15', b'rahasia')
+    push(W + '/WhatsApp Voice Notes/202601/PTT-20260105-WA0003.opus', vid[:40_000]); push(W + '/WhatsApp Documents/Surat tugas.pdf', vid[:30_000]); push(W + '/' + LONG, vid[:20_000])
     push(D + '/aplikasi.apk', vid[:4_000_000]); push(D + '/laporan.docx', vid[:50_000], True); push(D + '/arsip.zip', vid[:90_000])
     log('Android', sh('getprop ro.build.version.release').strip(), '| Chrome', sh('dumpsys package com.android.chrome | grep versionName', check=False).split())
     sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0')
@@ -172,20 +175,22 @@ def main():
     pg = Page(); log('API folder:', pg.js("'showDirectoryPicker' in self"), '| aman:', pg.js('isSecureContext'))
     def demo():
         pg = Page(); pg.click('#demo'); time.sleep(2); pg.idle(); shot('contoh'); log('  ', pg.text('#big')); assert '11 file' in pg.text('#sub')
-    JS = """(async()=>{const o=[];const d=await new Promise(r=>{const q=indexedDB.open('beres-hp');q.onsuccess=()=>{const g=q.result.transaction('k').objectStore('k').get('last');g.onsuccess=()=>r(g.result)}});
-      const t=async(D,n,l)=>{let at='buat',f;try{f=await D.getFileHandle(n,{create:true});at='buka';const w=await f.createWritable();at='tulis';await w.write('halo');at='tutup';await w.close();at='cek';const s=(await f.getFile()).size;o.push(l+' / '+n+': ok '+s)}catch(e){o.push(l+' / '+n+': GAGAL di '+at+' '+e.name)}if(f)try{await D.removeEntry(n)}catch(e){o.push('hapus '+e.name)}};
-      const N=['a.txt','cek-tulis.txt','IMG-20260105-WA0001.jpg','cek tulis.txt'];
-      for(const F of ['','Folder Baru','_Karantina','_Karantina Beres HP','Karantina Beres HP','Karantina','Beres','Karantina Beres']){const D=F?await d.getDirectoryHandle(F,{create:true}):d;for(const n of N)await t(D,n,F||'(akar)')}
-      return o.join('\\n')})()"""
-    def diag(label, parts, base):
-        pg = Page(); pg.js('location.reload()'); time.sleep(3); pg = Page(); choose(pg, parts, label); use(pg, label); pg.idle()
-        sh('logcat -c', check=False); log(pg.js(JS))
-        out = sh('logcat -d', check=False).splitlines()
-        hit = [i for i, l in enumerate(out) if re.search(r'Exception|denied|EPERM|EACCES|ENAMETOOLONG|cannot|failed', l, re.I)]
-        seen = sorted({j for i in hit[:25] for j in range(max(0, i-1), min(len(out), i+4))}); log('\n'.join(out[j][:330] for j in seen))
-    case('diag wa', lambda: diag('wa', ['Android', 'media', 'com.whatsapp', 'WhatsApp', 'Media'], W))
-    case('diag pictures', lambda: diag('pic', ['Pictures', 'Uji'], P))
-    case('diag wa lagi', lambda: diag('wa2', ['Android', 'media', 'com.whatsapp', 'WhatsApp', 'Media'], W))
+    case('File contoh', demo)
+    case('Pictures', lambda: flow('pictures', P, ['Pictures', 'Uji']))
+    case('Subfolder Download', lambda: flow('download', D, ['Download', 'Rapikan']))
+    def deep():
+        before = files(W); pg = Page(); pg.js('location.reload()'); time.sleep(3); pg = Page()
+        choose(pg, ['Android', 'media', 'com.whatsapp', 'WhatsApp', 'Media'], 'wa-dalam'); assert use(pg, 'wa-dalam'), 'tidak bisa dipilih'
+        pg.idle(); pg.click('[data-c=every]'); pg.click('#all'); pg.click('#go'); pg.click('#yes'); time.sleep(2); pg.idle(); shot('wa-dalam-pesan')
+        log('  ', pg.text('#msg')); assert 'terlalu dalam' in pg.text('#msg') or 'dilewati' in pg.text('#msg')
+        now = files(W); eq({k: v for k, v in now.items() if not k.startswith(QD)}, before, 'file harus tetap di tempat')
+    case('WhatsApp terlalu dalam: ditolak dengan aman', deep)
+    R = 'com.whatsapp/WhatsApp/Media/'
+    case('WhatsApp lewat Android/media', lambda: flow('whatsapp', '/sdcard/Android/media', ['Android', 'media'], (R + 'Databases/msgstore.db.crypt15',), (R + LONG,)))
+    def locked():
+        pg = Page(); pg.js('location.reload()'); time.sleep(3); pg = Page(); choose(pg, ['Download'], 'download-utama')
+        n = match(nodes(), 'use this folder'); log('  tombol:', n and n.get('enabled')); assert not n or n.get('enabled') == 'false', 'folder Download utama ternyata bisa dipilih'
+    case('Download utama terkunci', locked)
     srv.kill()
 try: main()
 except Exception: log(traceback.format_exc()); shot('GAGAL-awal'); results.append(('persiapan', False, 'lihat log'))

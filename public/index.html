@@ -80,7 +80,7 @@ progress{width:100%;height:14px;accent-color:var(--teal);margin-top:14px}
 </div></header>
 
 <section id="guide"><div class="in"><h2>Folder yang enak dimulai</h2>
-<dl><dt>Media WhatsApp</dt><dd>Buka <code>Android / media / com.whatsapp / WhatsApp / Media</code>, atau pilih salah satu isinya. File yang dipindah nggak bisa dibuka lagi dari chat.</dd>
+<dl><dt>Media WhatsApp</dt><dd>Pilih <code>Android / media</code>, berhenti di situ. Kalau masuk lebih dalam, Chrome nggak bisa memindahkan filenya. File yang dipindah nggak bisa dibuka lagi dari chat.</dd>
 <dt>Foto, video, screenshot</dt><dd><code>DCIM</code>, <code>Pictures</code>, atau <code>Movies</code>. Hasil export CapCut biasanya ada di salah satunya.</dd>
 <dt>Download</dt><dd>Android mengunci folder Download utama. Buat subfolder di dalamnya lewat File Manager, pindahkan isinya ke sana, lalu pilih subfolder itu. Atau pakai “Cek file satuan” untuk lihat daftarnya saja.</dd>
 <dt>“Lama” dihitung dari mana</dt><dd>Dari tanggal di nama file atau terakhir diubah. Browser nggak bisa tahu kapan file terakhir kamu buka, jadi tetap cek sebelum memindahkan.</dd></dl></div></section>
@@ -100,7 +100,7 @@ progress{width:100%;height:14px;accent-color:var(--teal);margin-top:14px}
 <div id="toast" role="status" hidden></div>
 
 <script>{
-const $=i=>document.getElementById(i), QD='_Karantina Beres HP', DAY=864e5, PAGE=80;
+const $=i=>document.getElementById(i), QD='_Karantina', MARK='_asal_.txt', DAY=864e5, PAGE=80;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const size=b=>{const u=['B','KB','MB','GB','TB'];let i=0;while(b>=1000&&i<4){b/=1000;i++}return b.toLocaleString('id-ID',{maximumFractionDigits:i>2?2:i>1?1:0})+' '+u[i]};
 const num=n=>n.toLocaleString('id-ID'), sum=a=>a.reduce((t,f)=>t+f.size,0);
@@ -169,18 +169,34 @@ async function scan(){
   try{await walk(root,'',items);if(!stop)await findDup();await loadQ()}finally{end()}
   show();if(stop)toast('Pindai dihentikan, jadi daftarnya belum lengkap.');else if(skipped)toast(num(skipped)+' file atau folder nggak bisa dibaca, jadi dilewati.')
 }
-async function loadQ(){quar=[];if(!root)return;try{const q=await root.getDirectoryHandle(QD);const go=async(d,p)=>{for await(const h of d.values()){if(h.kind=='file'){const f=await h.getFile();quar.push({...make(f,p+h.name,h,d),date:f.lastModified})}else await go(h,p+h.name+'/')}};await go(q,'')}catch(e){if(e.name!='NotFoundError')toast('Sebagian isi karantina nggak bisa dibaca.')}}
+/* Isi karantina: _Karantina/<kode folder asal>/<file>, dengan _asal_.txt berisi alamat folder asalnya.
+   Dibuat pendek karena Chrome Android gagal menulis kalau alamat lengkap file (di-encode) lebih dari sekitar 255 karakter. */
+async function loadQ(){quar=[];if(!root)return;try{const q=await root.getDirectoryHandle(QD);
+  for await(const d of q.values())if(d.kind=='directory'){let from='';const l=[];
+    for await(const h of d.values())if(h.kind=='file'){const f=await h.getFile();if(h.name==MARK)from=await f.text();else l.push([f,h])}
+    for(const[f,h]of l)quar.push({...make(f,from+h.name,h,d),date:f.lastModified})}}
+  catch(e){if(e.name!='NotFoundError')toast('Sebagian isi karantina nggak bisa dibaca.')}}
 
 /* ---------- Pindah, balikin, hapus ---------- */
 async function into(base,path){let d=base;for(const p of path.split('/').slice(0,-1))d=await d.getDirectoryHandle(p,{create:true});return d}
 const has=async(d,n)=>{try{await d.getFileHandle(n);return true}catch(e){if(e.name=='NotFoundError')return false;throw e}};
-const nap=ms=>new Promise(r=>setTimeout(r,ms));
-async function write(d,name,blob){ // isi file baru, cek ukurannya; Chrome Android kadang menolak percobaan pertama
-  for(let i=0;;i++){let h,at='buat';
-    try{h=await d.getFileHandle(name,{create:true});at='baca';await h.getFile();at='buka';const w=await h.createWritable();at='tulis';await blob.stream().pipeTo(w);at='cek';if((await h.getFile()).size!==blob.size)throw new Error('ukuran beda');return h}
-    catch(e){console.warn('tulis ulang',i,at,name,String(e));if(h)try{await d.removeEntry(h.name)}catch{}if(i>=4||e.name=='QuotaExceededError'||e.name=='NotAllowedError')throw e;await nap(300*2**i)}}}
-async function move(f,base){ // salin, cocokkan ukuran, baru hapus aslinya
-  const d=await into(base,f.path);let n=f.name;const e=ext(n)?'.'+n.split('.').pop():'',b=e?n.slice(0,-e.length):n;
+async function write(d,name,blob){ // isi file baru, lalu pastikan ukurannya sama
+  const h=await d.getFileHandle(name,{create:true});
+  try{await blob.stream().pipeTo(await h.createWritable());if((await h.getFile()).size!==blob.size)throw new Error('ukuran beda');return h}
+  catch(e){try{await d.removeEntry(h.name)}catch{}throw e}}
+const code=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.codePointAt(0),16777619);return(h>>>0).toString(36)};
+const folder=f=>f.path.slice(0,f.path.length-f.name.length);
+const len=n=>encodeURIComponent(encodeURIComponent(n)).length;
+async function shelf(q,from){const d=await q.getDirectoryHandle(code(from),{create:true});if(!await has(d,MARK))await write(d,MARK,new Blob([from]));return d}
+async function returnable(l){ // coba tulis file kosong di folder asal dengan nama sepanjang nama terpanjang: kalau gagal, file itu nggak akan bisa dibalikin
+  const by=new Map(),ok=[],no=[];let k=0,denied=false;for(const f of l)(by.get(folder(f))||by.set(folder(f),[]).get(folder(f))).push(f);
+  for(const g of by.values()){g.sort((a,b)=>len(b.name)-len(a.name));let good=false,bad=1e9;
+    for(const f of g){step(f.path,++k,l.length);const n=Math.min(240,Math.max(12,len(f.name)));
+      if(!good&&n<bad)try{{const h=await write(f.dir,'_cek'.padEnd(n-4,'x')+'.tmp',new Blob(['ok']));await f.dir.removeEntry(h.name);good=true}}catch(e){bad=n;if(e.name=='NotAllowedError')denied=true}
+      (good?ok:no).push(f)}}
+  return{ok,no,denied}}
+async function move(f,d){ // salin, cocokkan ukuran, baru hapus aslinya
+  let n=f.name;const e=ext(n)?'.'+n.split('.').pop():'',b=e?n.slice(0,-e.length):n;
   for(let i=2;await has(d,n);i++)n=b+' ('+i+')'+e;
   const src=await f.handle.getFile();if(src.size!==f.size)throw new Error('berubah');
   await write(d,n,src);
@@ -192,16 +208,17 @@ async function run(title,list,fn){
   return{ok,bad,full}}
 const tail=r=>(r.full?' Memori nggak cukup untuk menyalin file berikutnya. Kosongkan karantina dulu, lalu lanjutkan.':r.bad.length?' '+num(r.bad.length)+' gagal dan tetap di tempatnya.':'');
 async function quarantine(){
-  const l=items.filter(f=>sel.has(f)).sort((a,b)=>a.size-b.size); // kecil dulu: butuh ruang sementara paling sedikit
+  let l=items.filter(f=>sel.has(f)).sort((a,b)=>a.size-b.size); // kecil dulu: butuh ruang sementara paling sedikit
   const groups=new Set(l.filter(f=>f.dup).map(f=>f.dup)),gone=[...groups].filter(g=>items.filter(f=>f.dup==g).every(f=>sel.has(f))).length;
   if(!await ask('Pindahkan '+num(l.length)+' file?','Total '+size(sum(l))+' pindah ke folder “'+QD+'”. Memori baru lega setelah karantina dikosongkan.'+(gone?'\n\nPerhatian: untuk '+num(gone)+' kelompok file dobel, semua salinannya ikut kamu pilih.':'')+(l.some(isWA)?'\n\nMedia WhatsApp yang dipindah nggak bisa dibuka dari chat.':''),'Pindahkan'))return;
-  let q;try{q=await root.getDirectoryHandle(QD,{create:true}); // coba tulis dulu: sebagian folder Android (misalnya Android/media) menolak folder baru
-    const t=await write(q,'cek-tulis.txt',new Blob(['ok']));await q.removeEntry(t.name)}
-  catch{fail('Karantina nggak bisa dibuat di folder “'+root.name+'”, jadi belum ada file yang dipindah. Pilih folder yang lebih dalam, misalnya com.whatsapp / WhatsApp / Media, dan izinkan Chrome mengubah file saat diminta.');return scrollTo(0,0)}
-  const r=await run('Memindahkan ke karantina',l,f=>move(f,q)),s=new Set(r.ok);
-  items=items.filter(f=>!s.has(f));sel.clear();regroup();show();toast(num(r.ok.length)+' file ('+size(sum(r.ok))+') masuk karantina.'+tail(r))}
+  let q,c;await start('Mengecek folder asal');
+  try{q=await root.getDirectoryHandle(QD,{create:true});c=await returnable(l)}catch{c={ok:[],no:l}}finally{end()}
+  if(!c.ok.length){fail(c.denied?'Chrome belum diizinkan mengubah isi folder ini, jadi belum ada file yang dipindah. Pilih foldernya lagi, lalu izinkan.':'Belum ada file yang dipindah. Chrome nggak bisa menulis di folder yang letaknya terlalu dalam. Tekan “Ganti folder” dan pilih folder yang lebih luar. Untuk WhatsApp, pilih Android / media.');return scrollTo(0,0)}
+  l=c.ok.sort((a,b)=>a.size-b.size);
+  const r=await run('Memindahkan ke karantina',l,async f=>move(f,await shelf(q,folder(f)))),s=new Set(r.ok);
+  items=items.filter(f=>!s.has(f));sel.clear();regroup();show();toast(num(r.ok.length)+' file ('+size(sum(r.ok))+') masuk karantina.'+tail(r));if(c.no.length)fail(num(c.no.length)+' file dilewati karena nama dan alamat foldernya terlalu panjang untuk dibalikin Chrome. File itu masih di tempatnya. Kalau mau dihapus, lakukan lewat File Manager.')}
 function regroup(){for(const g of new Set(items.map(f=>f.dup)))if(g){const m=items.filter(f=>f.dup==g);if(m.length<2)m.forEach(f=>{f.dup=0;f.keep=false});else if(!m.some(f=>f.keep))m[0].keep=true}}
-async function restore(){const l=quar.filter(f=>sel.has(f)),r=await run('Membalikkan file',l,f=>move(f,root));for(const f of r.ok)f.back=1;sel.clear();const n=r.ok.length;toast(num(n)+' file balik ke folder asal.'+tail(r));if(n){await scanQuiet()}show()}
+async function restore(){const l=quar.filter(f=>sel.has(f)),r=await run('Membalikkan file',l,async f=>move(f,await into(root,f.path)));sel.clear();const n=r.ok.length;toast(num(n)+' file balik ke folder asal.'+tail(r));if(n){await scanQuiet()}show()}
 async function scanQuiet(){await start('Memperbarui daftar');items=[];try{await walk(root,'',items);await findDup();await loadQ()}finally{end()}}
 async function wipe(l){if(!l.length)return toast('Belum ada yang sudah 7 hari di karantina.');
   if(!await ask('Hapus '+num(l.length)+' file selamanya?',size(sum(l))+' akan dihapus permanen dan nggak bisa dibalikin.','Hapus permanen',true))return;
