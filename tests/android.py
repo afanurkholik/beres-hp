@@ -83,9 +83,8 @@ ALLOW = r'(allow|allow this time|allow on every visit|edit files|save changes|iz
 def choose(pg, parts, label):
     """Tekan Pilih folder lalu telusuri folder di pemilih bawaan Android."""
     pg.click('#pick'); time.sleep(3); shot(label + '-pemilih')
-    wait_tap(r'show roots'); model = sh('getprop ro.product.model').strip()
-    names = {re.escape(x) for x in (model, sh('settings get global device_name', check=False).strip(), 'Internal storage') if x}
-    wait_tap('(' + '|'.join(names) + r'|sdk_gphone.*|android sdk.*)')
+    if not match(nodes(), r'files on (sdk_gphone.*|android sdk.*)'): # belum di folder utama
+        wait_tap(r'show roots'); wait_tap(r'(sdk_gphone.*|android sdk.*)')
     for p in parts: wait_tap(re.escape(p), scroll=True)
     shot(label + '-folder')
 def use(pg, label):
