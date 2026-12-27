@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8">
+<html lang="id" translate="no"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- connect-src 'self': halaman ini tidak bisa mengirim data ke server lain -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self'; form-action 'none'">
 <title>Beres HP</title>
 <meta name="description" content="Pilih folder, cek file yang nggak kepake, pindahkan ke karantina.">
+<meta name="google" content="notranslate">
 <meta name="theme-color" content="#ffd60a">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
 <style>
@@ -200,7 +201,7 @@ async function scanQuiet(){await start('Memperbarui daftar');items=[];try{await 
 async function wipe(l){if(!l.length)return toast('Belum ada yang sudah 7 hari di karantina.');
   if(!await ask('Hapus '+num(l.length)+' file selamanya?',size(sum(l))+' akan dihapus permanen dan nggak bisa dibalikin.','Hapus permanen',true))return;
   const r=await run('Menghapus permanen',l,f=>f.dir.removeEntry(f.handle.name));
-  if(!quar.length)try{await root.removeEntry(QD,{recursive:true})}catch{}
+  // Folder karantina kosong sengaja dibiarkan: removeEntry untuk folder nggak pernah selesai di Chrome Android.
   sel.clear();show();toast(size(sum(r.ok))+' sudah lega.'+tail(r))}
 
 /* ---------- Tampilan ---------- */

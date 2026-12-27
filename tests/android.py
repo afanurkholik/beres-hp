@@ -84,7 +84,7 @@ def choose(pg, parts, label):
     """Tekan Pilih folder lalu telusuri folder di pemilih bawaan Android."""
     pg.click('#pick'); time.sleep(3); shot(label + '-pemilih')
     if not match(nodes(), r'files on (sdk_gphone.*|android sdk.*)'): # belum di folder utama
-        wait_tap(r'show roots'); wait_tap(r'(sdk_gphone.*|android sdk.*)')
+        wait_tap(r'(sdk_gphone.*|android sdk.*)') # jejak folder di bagian atas
     for p in parts: wait_tap(re.escape(p), scroll=True)
     shot(label + '-folder')
 def use(pg, label):
@@ -127,6 +127,7 @@ def flow(label, base, parts, protected=()):
     eq(files(base), first, 'file yang dibalikin')
     quarantine(); pg.click('#t2'); pg.click('#qdel'); pg.click('#yes'); time.sleep(1); pg.idle(); log('  ', pg.text('#toast'))
     eq(files(base), keep, 'setelah hapus permanen'); shot(label + '-selesai')
+    assert 'sudah lega' in pg.text('#toast') and 'Karantina kosong' in pg.text('#qinfo'), 'layar tidak diperbarui setelah hapus permanen'
 
 def case(name, fn):
     log('\n==', name)
