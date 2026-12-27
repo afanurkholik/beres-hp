@@ -28,16 +28,16 @@ def nodes():
         try: return [n.attrib for n in ET.fromstring(x[x.index('<?xml'):]).iter('node')]
         except Exception: time.sleep(1)
     return []
-def match(ns, rx):
+def match(ns, rx, flags=re.I):
     for n in ns:
         for k in ('text', 'content-desc'):
-            if re.fullmatch(rx, n.get(k, '').strip(), re.I): return n
+            if re.fullmatch(rx, n.get(k, '').strip(), flags): return n
 def tap(n):
     a, b, c, d = map(int, re.findall(r'\d+', n['bounds'])); sh(f'input tap {(a+c)//2} {(b+d)//2}')
-def wait_tap(rx, t=20, scroll=False):
+def wait_tap(rx, t=20, scroll=False, flags=re.I):
     end = time.time() + t
     while time.time() < end:
-        ns = nodes(); n = match(ns, rx)
+        ns = nodes(); n = match(ns, rx, flags)
         if n: tap(n); time.sleep(1.2); return n
         if scroll: sh('input swipe 500 1700 500 900 300')
         time.sleep(.7)
@@ -85,7 +85,7 @@ def choose(pg, parts, label):
     pg.click('#pick'); time.sleep(3); shot(label + '-pemilih')
     if not match(nodes(), r'files on (sdk_gphone.*|android sdk.*)'): # belum di folder utama
         wait_tap(r'(sdk_gphone.*|android sdk.*)') # jejak folder di bagian atas
-    for p in parts: wait_tap(re.escape(p), scroll=True)
+    for p in parts: wait_tap(re.escape(p), scroll=True, flags=0)
     shot(label + '-folder')
 def use(pg, label):
     ns = nodes(); n = match(ns, r'use this folder')
@@ -172,6 +172,13 @@ def main():
     case('Pictures', lambda: flow('pictures', P, ['Pictures', 'Uji']))
     case('Media WhatsApp', lambda: flow('whatsapp', W, ['Android', 'media', 'com.whatsapp', 'WhatsApp', 'Media'], ('Databases/msgstore.db.crypt15',)))
     case('Subfolder Download', lambda: flow('download', D, ['Download', 'Rapikan']))
+    def toplevel():
+        push(W + '/WhatsApp Images/tes.jpg', a); before = files('/sdcard/Android/media')
+        pg = Page(); pg.js('location.reload()'); time.sleep(3); pg = Page(); choose(pg, ['Android', 'media'], 'android-media')
+        assert use(pg, 'android-media'), 'tidak bisa dipilih'
+        pg.idle(); pg.click('[data-c=every]'); pg.click('#all'); pg.click('#go'); pg.click('#yes'); time.sleep(4); pg.idle(); shot('android-media-pesan')
+        log('  ', pg.text('#msg')); assert 'lebih dalam' in pg.text('#msg'); eq(files('/sdcard/Android/media'), before, 'file harus tetap di tempat')
+    case('Android/media ditolak dengan aman', toplevel)
     def locked():
         pg = Page(); pg.js('location.reload()'); time.sleep(3); pg = Page(); choose(pg, ['Download'], 'download-utama')
         n = match(nodes(), 'use this folder'); log('  tombol:', n and n.get('enabled')); assert not n or n.get('enabled') == 'false', 'folder Download utama ternyata bisa dipilih'
