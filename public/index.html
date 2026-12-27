@@ -174,13 +174,16 @@ async function loadQ(){quar=[];if(!root)return;try{const q=await root.getDirecto
 /* ---------- Pindah, balikin, hapus ---------- */
 async function into(base,path){let d=base;for(const p of path.split('/').slice(0,-1))d=await d.getDirectoryHandle(p,{create:true});return d}
 const has=async(d,n)=>{try{await d.getFileHandle(n);return true}catch(e){if(e.name=='NotFoundError')return false;throw e}};
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+async function write(d,name,blob){ // isi file baru, cek ukurannya; Chrome Android kadang menolak percobaan pertama
+  for(let i=0;;i++){let h,at='buat';
+    try{h=await d.getFileHandle(name,{create:true});at='baca';await h.getFile();at='buka';const w=await h.createWritable();at='tulis';await blob.stream().pipeTo(w);at='cek';if((await h.getFile()).size!==blob.size)throw new Error('ukuran beda');return h}
+    catch(e){console.warn('tulis ulang',i,at,name,String(e));if(h)try{await d.removeEntry(h.name)}catch{}if(i>=4||e.name=='QuotaExceededError'||e.name=='NotAllowedError')throw e;await nap(300*2**i)}}}
 async function move(f,base){ // salin, cocokkan ukuran, baru hapus aslinya
   const d=await into(base,f.path);let n=f.name;const e=ext(n)?'.'+n.split('.').pop():'',b=e?n.slice(0,-e.length):n;
   for(let i=2;await has(d,n);i++)n=b+' ('+i+')'+e;
   const src=await f.handle.getFile();if(src.size!==f.size)throw new Error('berubah');
-  const h=await d.getFileHandle(n,{create:true});
-  try{await src.stream().pipeTo(await h.createWritable());if((await h.getFile()).size!==src.size)throw new Error('ukuran beda')}
-  catch(x){try{await d.removeEntry(h.name)}catch{}throw x}
+  await write(d,n,src);
   await f.dir.removeEntry(f.handle.name)}
 async function run(title,list,fn){
   await start(title);const ok=[],bad=[];let full=false;
@@ -193,7 +196,7 @@ async function quarantine(){
   const groups=new Set(l.filter(f=>f.dup).map(f=>f.dup)),gone=[...groups].filter(g=>items.filter(f=>f.dup==g).every(f=>sel.has(f))).length;
   if(!await ask('Pindahkan '+num(l.length)+' file?','Total '+size(sum(l))+' pindah ke folder “'+QD+'”. Memori baru lega setelah karantina dikosongkan.'+(gone?'\n\nPerhatian: untuk '+num(gone)+' kelompok file dobel, semua salinannya ikut kamu pilih.':'')+(l.some(isWA)?'\n\nMedia WhatsApp yang dipindah nggak bisa dibuka dari chat.':''),'Pindahkan'))return;
   let q;try{q=await root.getDirectoryHandle(QD,{create:true}); // coba tulis dulu: sebagian folder Android (misalnya Android/media) menolak folder baru
-    const t=await q.getFileHandle('cek-tulis.txt',{create:true}),w=await t.createWritable();await w.write('ok');await w.close();if((await t.getFile()).size!=2)throw 0;await q.removeEntry(t.name)}
+    const t=await write(q,'cek-tulis.txt',new Blob(['ok']));await q.removeEntry(t.name)}
   catch{fail('Karantina nggak bisa dibuat di folder “'+root.name+'”, jadi belum ada file yang dipindah. Pilih folder yang lebih dalam, misalnya com.whatsapp / WhatsApp / Media, dan izinkan Chrome mengubah file saat diminta.');return scrollTo(0,0)}
   const r=await run('Memindahkan ke karantina',l,f=>move(f,q)),s=new Set(r.ok);
   items=items.filter(f=>!s.has(f));sel.clear();regroup();show();toast(num(r.ok.length)+' file ('+size(sum(r.ok))+') masuk karantina.'+tail(r))}
