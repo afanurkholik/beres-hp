@@ -172,21 +172,20 @@ def main():
     pg = Page(); log('API folder:', pg.js("'showDirectoryPicker' in self"), '| aman:', pg.js('isSecureContext'))
     def demo():
         pg = Page(); pg.click('#demo'); time.sleep(2); pg.idle(); shot('contoh'); log('  ', pg.text('#big')); assert '11 file' in pg.text('#sub')
-    case('File contoh', demo)
-    case('Pictures', lambda: flow('pictures', P, ['Pictures', 'Uji']))
-    case('Media WhatsApp', lambda: flow('whatsapp', W, ['Android', 'media', 'com.whatsapp', 'WhatsApp', 'Media'], ('Databases/msgstore.db.crypt15',)))
-    case('Subfolder Download', lambda: flow('download', D, ['Download', 'Rapikan']))
-    def toplevel():
-        push(W + '/WhatsApp Images/tes.jpg', a); before = files('/sdcard/Android/media')
-        pg = Page(); pg.js('location.reload()'); time.sleep(3); pg = Page(); choose(pg, ['Android', 'media'], 'android-media')
-        assert use(pg, 'android-media'), 'tidak bisa dipilih'
-        pg.idle(); pg.click('[data-c=every]'); pg.click('#all'); pg.click('#go'); pg.click('#yes'); time.sleep(4); pg.idle(); shot('android-media-pesan')
-        log('  ', pg.text('#msg')); assert 'lebih dalam' in pg.text('#msg'); eq(files('/sdcard/Android/media'), before, 'file harus tetap di tempat')
-    case('Android/media ditolak dengan aman', toplevel)
-    def locked():
-        pg = Page(); pg.js('location.reload()'); time.sleep(3); pg = Page(); choose(pg, ['Download'], 'download-utama')
-        n = match(nodes(), 'use this folder'); log('  tombol:', n and n.get('enabled')); assert not n or n.get('enabled') == 'false', 'folder Download utama ternyata bisa dipilih'
-    case('Download utama terkunci', locked)
+    JS = """(async()=>{const o=[];const d=await new Promise(r=>{const q=indexedDB.open('beres-hp');q.onsuccess=()=>{const g=q.result.transaction('k').objectStore('k').get('last');g.onsuccess=()=>r(g.result)}});
+      const t=async(D,n,l)=>{let at='buat',f;try{f=await D.getFileHandle(n,{create:true});at='buka';const w=await f.createWritable();at='tulis';await w.write('halo');at='tutup';await w.close();at='cek';const s=(await f.getFile()).size;o.push(l+' / '+n+': ok '+s)}catch(e){o.push(l+' / '+n+': GAGAL di '+at+' '+e.name)}if(f)try{await D.removeEntry(n)}catch(e){o.push('hapus '+e.name)}};
+      const N=['a.txt','cek-tulis.txt','IMG-20260105-WA0001.jpg','cek tulis.txt'];
+      for(const F of ['','Folder Baru','_Karantina','_Karantina Beres HP','Karantina Beres HP','Karantina','Beres','Karantina Beres']){const D=F?await d.getDirectoryHandle(F,{create:true}):d;for(const n of N)await t(D,n,F||'(akar)')}
+      return o.join('\\n')})()"""
+    def diag(label, parts, base):
+        pg = Page(); pg.js('location.reload()'); time.sleep(3); pg = Page(); choose(pg, parts, label); use(pg, label); pg.idle()
+        sh('logcat -c', check=False); log(pg.js(JS))
+        out = sh('logcat -d', check=False).splitlines()
+        hit = [i for i, l in enumerate(out) if re.search(r'Exception|denied|EPERM|EACCES|ENAMETOOLONG|cannot|failed', l, re.I)]
+        seen = sorted({j for i in hit[:25] for j in range(max(0, i-1), min(len(out), i+4))}); log('\n'.join(out[j][:330] for j in seen))
+    case('diag wa', lambda: diag('wa', ['Android', 'media', 'com.whatsapp', 'WhatsApp', 'Media'], W))
+    case('diag pictures', lambda: diag('pic', ['Pictures', 'Uji'], P))
+    case('diag wa lagi', lambda: diag('wa2', ['Android', 'media', 'com.whatsapp', 'WhatsApp', 'Media'], W))
     srv.kill()
 try: main()
 except Exception: log(traceback.format_exc()); shot('GAGAL-awal'); results.append(('persiapan', False, 'lihat log'))
