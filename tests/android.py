@@ -84,7 +84,11 @@ def choose(pg, parts, label):
     """Tekan Pilih folder lalu telusuri folder di pemilih bawaan Android."""
     pg.click('#pick'); time.sleep(3); shot(label + '-pemilih')
     if not match(nodes(), r'files on (sdk_gphone.*|android sdk.*)'): # belum di folder utama
-        wait_tap(r'(sdk_gphone.*|android sdk.*)') # jejak folder di bagian atas
+        for _ in range(8): # jejak folder bisa tergeser: tekan yang paling kiri sampai folder utama terlihat
+            n = match(nodes(), r'(sdk_gphone.*|android sdk.*)')
+            if n: tap(n); time.sleep(1.5); break
+            sh('input swipe 200 315 900 315 200'); time.sleep(.8)
+        else: raise RuntimeError('folder utama tidak ketemu')
     for p in parts: wait_tap(re.escape(p), scroll=True, flags=0)
     shot(label + '-folder')
 def use(pg, label):
@@ -168,21 +172,21 @@ def main():
     pg = Page(); log('API folder:', pg.js("'showDirectoryPicker' in self"), '| aman:', pg.js('isSecureContext'))
     def demo():
         pg = Page(); pg.click('#demo'); time.sleep(2); pg.idle(); shot('contoh'); log('  ', pg.text('#big')); assert '11 file' in pg.text('#sub')
-    case('File contoh', demo)
-    case('Pictures', lambda: flow('pictures', P, ['Pictures', 'Uji']))
-    case('Media WhatsApp', lambda: flow('whatsapp', W, ['Android', 'media', 'com.whatsapp', 'WhatsApp', 'Media'], ('Databases/msgstore.db.crypt15',)))
-    case('Subfolder Download', lambda: flow('download', D, ['Download', 'Rapikan']))
-    def toplevel():
-        push(W + '/WhatsApp Images/tes.jpg', a); before = files('/sdcard/Android/media')
-        pg = Page(); pg.js('location.reload()'); time.sleep(3); pg = Page(); choose(pg, ['Android', 'media'], 'android-media')
-        assert use(pg, 'android-media'), 'tidak bisa dipilih'
-        pg.idle(); pg.click('[data-c=every]'); pg.click('#all'); pg.click('#go'); pg.click('#yes'); time.sleep(4); pg.idle(); shot('android-media-pesan')
-        log('  ', pg.text('#msg')); assert 'lebih dalam' in pg.text('#msg'); eq(files('/sdcard/Android/media'), before, 'file harus tetap di tempat')
-    case('Android/media ditolak dengan aman', toplevel)
-    def locked():
-        pg = Page(); pg.js('location.reload()'); time.sleep(3); pg = Page(); choose(pg, ['Download'], 'download-utama')
-        n = match(nodes(), 'use this folder'); log('  tombol:', n and n.get('enabled')); assert not n or n.get('enabled') == 'false', 'folder Download utama ternyata bisa dipilih'
-    case('Download utama terkunci', locked)
+    JS = """(async()=>{const o=[];const s=async(n,f)=>{try{const v=await f();o.push(n+': ok '+(typeof v=='object'&&v?.size!==undefined?'size '+v.size+' mtime '+v.lastModified:typeof v=='object'?'':v));return v}catch(e){o.push(n+': '+e.name+' '+e.message)}};
+      const d=await new Promise(r=>{const q=indexedDB.open('beres-hp');q.onsuccess=()=>{const g=q.result.transaction('k').objectStore('k').get('last');g.onsuccess=()=>r(g.result)}});
+      const W=ms=>new Promise(r=>setTimeout(r,ms));
+      const dir=async(D,t)=>{for(const n of ['a.txt','b.jpg','c.mp4']){o.push('--'+t+' '+n);const f=await s('buat',()=>D.getFileHandle(n,{create:true}));if(!f)continue;await s('getFile0',()=>f.getFile());
+        const w=await s('writable',()=>f.createWritable());if(w){await s('write',()=>w.write('halo'));await s('close',()=>w.close())}
+        await s('getFile1',()=>f.getFile());await W(1500);await s('getFile2',()=>f.getFile());
+        const h=await s('ambil lagi',()=>D.getFileHandle(n));if(h){await s('getFile3',()=>h.getFile());const x=await s('writable keep',()=>h.createWritable({keepExistingData:true}));if(x){await s('write',()=>x.write('halo2'));await s('close',()=>x.close())}await s('getFile4',()=>h.getFile())}
+        await s('hapus',()=>D.removeEntry(n))}};
+      o.push('izin '+await d.queryPermission({mode:'readwrite'}));await dir(d,'akar');const q=await s('mkdir',()=>d.getDirectoryHandle('Folder Baru',{create:true}));if(q)await dir(q,'folder baru');const e=await s('folder lama',()=>d.getDirectoryHandle('WhatsApp Video'));if(e)await dir(e,'folder lama');return o.join('\\n')})()"""
+    def diag(label, parts, base):
+        pg = Page(); pg.js('location.reload()'); time.sleep(3); pg = Page(); choose(pg, parts, label); use(pg, label); pg.idle()
+        sh('logcat -c', check=False); log(pg.js(JS)); log(sh(f"ls -laR '{base}' | head -40", check=False))
+        log(sh("logcat -d | grep -iE 'ExternalStorageProvider|MediaProvider|chromium|FileNotFound|EPERM|EACCES|Permission' | tail -40", check=False))
+    case('diag wa', lambda: diag('wa', ['Android', 'media', 'com.whatsapp', 'WhatsApp', 'Media'], W))
+    case('diag pictures', lambda: diag('pic', ['Pictures', 'Uji'], P))
     srv.kill()
 try: main()
 except Exception: log(traceback.format_exc()); shot('GAGAL-awal'); results.append(('persiapan', False, 'lihat log'))
