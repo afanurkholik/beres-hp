@@ -140,7 +140,12 @@ def case(name, fn):
 # ---------- persiapan ----------
 def push(path, data, old=False):
     open('/tmp/f', 'wb').write(data); d = os.path.dirname(path)
-    sh(f"mkdir -p '{d}'"); adb('push', '/tmp/f', path)
+    adb('push', '/tmp/f', '/data/local/tmp/f')
+    for i in range(12): # penyimpanan bersama kadang belum siap sesaat setelah boot
+        r = subprocess.run(['adb', 'shell', f"mkdir -p '{d}' && cp /data/local/tmp/f '{path}'"], capture_output=True)
+        if not r.returncode: break
+        log('menunggu penyimpanan:', r.stderr.decode().strip()[:200]); time.sleep(5)
+    else: raise RuntimeError('tidak bisa menulis ' + path)
     if old: sh(f"touch -d '2026-01-05 10:00:00' '{path}'", check=False)
 def jpg(c):
     b = io.BytesIO(); Image.effect_noise((900, 1200), 60).convert('RGB').save(b, 'JPEG'); return b.getvalue()
