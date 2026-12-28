@@ -37,6 +37,7 @@ class Item(val id: Int, val file: File, val root: File, val rel: String, val siz
     val wa = rel.contains("WhatsApp", true) || Regex("-WA\\d{4}").containsMatchIn(name)
     val shot = kind == "img" && Regex("screenshot|screen_shot|tangkapan", RegexOption.IGNORE_CASE).containsMatchIn(rel)
     lateinit var facts: Facts
+    var apk: android.content.pm.PackageInfo? = null; var apkRead = false
     // saran
     var cat = ""; var why = ""; var safe = false; var pair = 0
 
@@ -190,7 +191,8 @@ object Engine {
         }
         // pemasang aplikasi
         for (i in all) if (i.ext == "apk" && usable(i)) {
-            @Suppress("DEPRECATION") val a = try { pm.getPackageArchiveInfo(i.file.path, 0) } catch (e: Throwable) { null }
+            if (!i.apkRead) { i.apkRead = true; i.apk = try { pm.getPackageArchiveInfo(i.file.path, 0) } catch (e: Throwable) { null } }
+            val a = i.apk
             @Suppress("DEPRECATION") val have = a?.let { try { pm.getPackageInfo(it.packageName, 0) } catch (e: Exception) { null } }
             @Suppress("DEPRECATION") when {
                 a != null && have != null && a.versionCode <= have.versionCode -> put(i, "apk", true, "File pemasang ${have.applicationInfo?.loadLabel(pm) ?: a.packageName}. Aplikasinya sudah terpasang, jadi file ini nggak dipakai lagi.")
