@@ -1,0 +1,55 @@
+menunggu penyimpanan: cp: /sdcard/Pictures/Uji/foto.jpg: Operation not permitted
+Android 16 | Chrome ['versionName=133.0.6943.137', 'versionName=133.0.6943.137']
+API folder: True | aman: True
+
+== File contoh
+   43,9 MB layak kamu cek
+LULUS
+
+== Pictures
+izin: ALLOW
+izin: Edit files
+  ringkasan: Di “Uji”: 8 file, total 67,7 MB. | Semua saran 5 file, 61,1 MB File dobel 1 file, 556 KB Video besar 1 file, 60 MB Screenshot lama 1 file, 556 KB Dokumen lama 1 file, 12 B Sisa sementara dan file kosong 1 file, 3 B Semua file di folder 8 file, 67,7 MB | 6.3 dtk
+   8 file (67,7 MB) masuk karantina. | 
+   8 file balik ke folder asal.
+   8 file (67,7 MB) masuk karantina. | 
+   67,7 MB sudah lega.
+LULUS
+
+== Subfolder Download
+izin: ALLOW
+izin: Edit files
+  ringkasan: Di “Rapikan”: 3 file, total 4,1 MB. | Semua saran 3 file, 4,1 MB APK dan ZIP 2 file, 4,1 MB Dokumen lama 1 file, 50 KB Semua file di folder 3 file, 4,1 MB | 1.5 dtk
+   3 file (4,1 MB) masuk karantina. | 
+   3 file balik ke folder asal.
+   3 file (4,1 MB) masuk karantina. | 
+   4,1 MB sudah lega.
+LULUS
+
+== WhatsApp terlalu dalam: ditolak dengan aman
+izin: ALLOW
+izin: Edit files
+   Belum ada file yang dipindah. Chrome nggak bisa menulis di folder yang letaknya terlalu dalam. Tekan “Ganti folder” dan pilih folder yang lebih luar. Untuk WhatsApp, pilih Android / media.
+LULUS
+
+== WhatsApp lewat Android/media
+izin: ALLOW
+izin: Edit files
+  ringkasan: Di “media”: 6 file, total 10,2 MB. | Semua saran 4 file, 10,2 MB File dobel 1 file, 556 KB Media WhatsApp lama 4 file, 10,2 MB Semua file di folder 6 file, 10,2 MB | 1.5 dtk
+   5 file (10,2 MB) masuk karantina. | 1 file dilewati karena nama dan alamat foldernya terlalu panjang untuk dibalikin Chrome. File itu masih di tempatnya. Kalau mau dihapus, lakukan lewat File Manager.
+   5 file balik ke folder asal.
+   5 file (10,2 MB) masuk karantina. | 1 file dilewati karena nama dan alamat foldernya terlalu panjang untuk dibalikin Chrome. File itu masih di tempatnya. Kalau mau dihapus, lakukan lewat File Manager.
+   10,2 MB sudah lega.
+LULUS
+
+== Download utama terkunci
+  tombol: false
+LULUS
+
+HASIL
+LULUS File contoh 
+LULUS Pictures 
+LULUS Subfolder Download 
+LULUS WhatsApp terlalu dalam: ditolak dengan aman 
+LULUS WhatsApp lewat Android/media 
+LULUS Download utama terkunci 
