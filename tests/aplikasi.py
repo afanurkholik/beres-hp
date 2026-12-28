@@ -133,7 +133,7 @@ def main():
     for k in range(3000):
         i = src[k % 4]; x, y = random.randint(0, 200), random.randint(0, 150); i.crop((x, y, x + 1000, y + 600)).save(f'/tmp/b/DCIM/Ramai/foto{k}.jpg', quality=70 + k % 20)
     subprocess.run('cd /tmp/b && tar cf /tmp/b.tar .', shell=True, check=True); adb('push', '/tmp/b.tar', '/data/local/tmp/b.tar'); sh('cd /sdcard && tar xf /data/local/tmp/b.tar 2>/dev/null')
-    t = time.time(); w.js('App.scan();poll()'); time.sleep(6); shot('menilai'); s0 = json.loads(w.js('App.state()')); log('6 detik setelah mulai:', s0['phase'], s0['done'], '/', s0['total'], 'dari', s0['files'], 'file'); w.idle(420); log(f'3.000 foto selesai dinilai dalam {time.time()-t:.0f} dtk')
+    t = time.time(); w.js("document.getElementById('again').click()"); time.sleep(6); shot('menilai'); s0 = json.loads(w.js('App.state()')); log('6 detik setelah mulai:', s0['phase'], s0['done'], '/', s0['total'], 'dari', s0['files'], 'file'); w.idle(420); log(f'3.000 foto selesai dinilai dalam {time.time()-t:.0f} dtk')
     t = time.time(); w.js('App.scan()'); time.sleep(.3)
     while json.loads(w.js('App.state()'))['run']: time.sleep(.1)
     dt = time.time() - t; log(f'pindai ulang 3.000 foto: {dt:.1f} dtk'); ok('pindai ulang cepat', dt < 15, dt)
