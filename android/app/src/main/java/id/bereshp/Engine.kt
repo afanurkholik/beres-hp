@@ -97,8 +97,9 @@ object Engine {
     private fun work() {
         stage("Mendaftar semua file", 0)
         kept = store.kept()
+        val same = items.associate { it.file.path to it.id } // nomor file tetap sama setelah pindai ulang
         val old = store.load(); val out = ArrayList<Item>()
-        for (r in roots()) walk(r, r, out, old)
+        for (r in roots()) walk(r, r, out, old, same)
         items = out; byId = out.associateBy { it.id }
         val alive = out.mapTo(HashSet()) { it.file.path }
         store.forget(old.keys.filter { it !in alive })
@@ -134,7 +135,7 @@ object Engine {
         store.save(l.map { it.facts })
     }
 
-    private fun walk(root: File, dir: File, out: ArrayList<Item>, old: Map<String, Facts>) {
+    private fun walk(root: File, dir: File, out: ArrayList<Item>, old: Map<String, Facts>, same: Map<String, Int>) {
         val stack = ArrayDeque<File>(); stack.add(dir)
         while (stack.isNotEmpty()) {
             for (f in stack.removeLast().listFiles() ?: continue) {
@@ -145,7 +146,7 @@ object Engine {
                     stack.add(f)
                 } else {
                     if (f.name == ".nomedia" || f.name.startsWith(".trashed-") || Regex("\\.crypt\\d*$").containsMatchIn(f.name)) continue
-                    val i = Item(nextId++, f, root, rel, f.length(), f.lastModified())
+                    val i = Item(same[f.path] ?: nextId++, f, root, rel, f.length(), f.lastModified())
                     val o = old[f.path]
                     i.facts = if (o != null && o.size == i.size && o.mtime == i.mtime) o else Facts(f.path, i.size, i.mtime)
                     out.add(i); done.incrementAndGet()
