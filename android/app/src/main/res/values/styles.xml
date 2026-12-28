@@ -1,0 +1,10 @@
+<resources>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#FFD60A</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#17160F</item>
+        <item name="android:windowBackground">@color/kuning</item>
+    </style>
+    <style name="Player" parent="android:Theme.Material.NoActionBar.Fullscreen" />
+    <color name="kuning">#FFD60A</color>
+</resources>

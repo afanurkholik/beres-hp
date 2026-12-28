@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" tools:replace="android:maxSdkVersion" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
+    <!-- Sengaja tanpa izin internet: isi HP nggak bisa dikirim ke mana pun. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+
+    <application android:label="Beres HP" android:icon="@mipmap/ic_launcher" android:theme="@style/App"
+        android:requestLegacyExternalStorage="true" android:allowBackup="false" android:largeHeap="true">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".PlayerActivity" android:exported="false" android:theme="@style/Player"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
+        <provider android:name=".ShareProvider" android:authorities="id.bereshp.files" android:exported="false" android:grantUriPermissions="true" />
+        <!-- Matikan pengiriman statistik bawaan ML Kit. -->
+        <service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" tools:node="remove" />
+    </application>
+</manifest>

@@ -2,6 +2,7 @@ name: Tes Android
 on:
   push:
     branches: [main]
+    paths: ["public/**", "tests/android.py", ".github/workflows/android.yml"]
   workflow_dispatch:
 permissions:
   contents: write

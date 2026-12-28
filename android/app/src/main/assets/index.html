@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'">
+<title>Beres HP</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14130d);--ink:light-dark(#17160f,#f6f3e4);--soft:light-dark(#605d4d,#b5b09b);--line:light-dark(#e2dfd0,#38352a);--teal:light-dark(#075e66,#5cc9d2);--onteal:light-dark(#fff,#0c2326);--red:light-dark(#b3261e,#ff9a8f);--fill:light-dark(#fff0a3,#4a4110)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Roboto,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,p{margin:0}h1{font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.02em}h2{font-size:21px;line-height:1.2}h3{font-size:16px;line-height:1.3}
+button,select{font:inherit;color:inherit;min-height:44px;border-radius:12px}button{border:0;background:none;padding:8px 14px;font-weight:600}
+.main{background:var(--teal);color:var(--onteal)}.line{border:1.5px solid currentColor}.small{font-size:14px;color:var(--soft)}
+.in{padding:0 16px;max-width:760px;margin:auto}.row{display:flex;gap:10px}.row>*{flex:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* kepala */
+header{background:#ffd60a;color:#17160f;padding:18px 0 20px}header .main{background:#17160f;color:#fff;width:100%;min-height:54px;margin-top:16px}
+header p{margin-top:6px}.disk{height:14px;border-radius:7px;background:#fff;margin-top:14px;display:flex;overflow:hidden}.disk i{background:#17160f}.disk b{background:#ff7a59}
+.prog{background:#17160f;color:#fff;border-radius:12px;padding:10px 14px;margin-top:14px;font-size:14px}.prog div{height:6px;border-radius:3px;background:#fff3;margin-top:6px;overflow:hidden}.prog i{display:block;height:100%;background:#ffd60a;transition:width .4s}
+/* kelompok */
+.cat{display:block;width:100%;text-align:left;border-top:1px solid var(--line);border-radius:0;padding:14px 0;font-weight:400}
+.cat .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.cat .t b{white-space:nowrap}
+.tag{font-size:13px;font-weight:600;border-radius:6px;padding:1px 7px;background:var(--fill);white-space:nowrap}.tag.ok{background:var(--teal);color:var(--onteal)}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.th{position:relative;aspect-ratio:1;background:var(--fill);border-radius:10px;overflow:hidden;display:grid;place-items:center;font-size:13px;font-weight:700;width:100%;padding:0;min-height:0}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.foot{padding:18px 0 40px;border-top:1px solid var(--line);display:grid;gap:10px}
+select{border:1.5px solid var(--line);background:var(--bg);padding:8px 10px;width:100%}
+/* daftar */
+.top{position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid var(--line);padding:6px 0}.top .in{display:flex;align-items:center;gap:6px}.top h2{flex:1}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;padding:14px 0 130px}
+.rows{padding-bottom:130px}.it{display:grid;gap:6px;align-content:start}.rows .it{grid-template-columns:64px minmax(0,1fr) 44px;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 0}
+.it .w{font-size:14px;line-height:1.35}.it .n{font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+.ck{width:44px;height:44px;min-height:0;padding:9px;display:block}.ck i{display:block;width:26px;height:26px;border-radius:8px;border:2px solid var(--ink);background:var(--bg)}
+.ck[aria-pressed=true] i{background:var(--teal) linear-gradient(45deg,transparent 0) ;border-color:var(--teal)}.ck[aria-pressed=true] i::after{content:"";display:block;width:7px;height:13px;border:solid var(--onteal);border-width:0 3px 3px 0;transform:rotate(45deg);margin:1px auto}
+.pic{position:relative}.pic .ck{position:absolute;right:0;top:0}
+.act{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1.5px solid var(--line);padding:12px 0;z-index:3}.act .in{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* preview */
+#view{position:fixed;inset:0;background:#000;color:#fff;z-index:5;display:flex;flex-direction:column}
+#stage{flex:1;min-height:0;display:flex;gap:6px;align-items:stretch;padding:6px}
+#stage figure{flex:1;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0}
+#stage img{max-width:100%;max-height:100%;min-height:0;object-fit:contain;flex:0 1 auto}#stage figcaption{font-size:13px;text-align:center}
+#stage pre{white-space:pre-wrap;overflow:auto;max-height:100%;font-size:13px;width:100%;margin:0;padding:12px}
+#info{background:var(--bg);color:var(--ink);padding:14px 16px 16px;border-radius:18px 18px 0 0}#info .row{margin-top:12px}
+dialog{border:0;border-radius:18px;padding:22px;width:min(440px,calc(100% - 24px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}dialog p{margin-top:8px;white-space:pre-line}dialog .row{margin-top:18px}
+#toast{position:fixed;inset:auto 16px 92px;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;z-index:9}
+.empty{padding:40px 0;text-align:center}
+</style></head><body>
+<section id="gate" hidden><header style="min-height:100vh"><div class="in"><h1>Aku bantu pilih file yang bisa dihapus</h1>
+<p>Aku cek semua foto, video, dan file di HP, lalu kasih tahu mana yang layak dibuang dan alasannya. Keputusan tetap di kamu.</p>
+<svg viewBox="0 0 420 210" style="width:100%;margin:18px 0" aria-hidden="true"><g stroke="#17160f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="30" y="16" width="112" height="180" rx="16" fill="#fff"/><path d="M74 28h24"/><rect x="44" y="44" width="38" height="38" rx="5" fill="#5cc9d2"/><rect x="90" y="44" width="38" height="38" rx="5" fill="#ff7a59"/><rect x="44" y="90" width="38" height="38" rx="5" fill="#ff7a59"/><rect x="90" y="90" width="38" height="38" rx="5" fill="#fff"/><rect x="44" y="136" width="38" height="38" rx="5" fill="#fff"/><path d="M52 74l9-12 7 8 5-5 5 9" fill="none"/><circle cx="222" cy="92" r="46" fill="#fff"/><path d="M256 126l34 34" stroke-width="12"/><path d="M200 94l16 16 28-32" fill="none" stroke="#0a7c86" stroke-width="8"/><path d="M322 116h78l-9 70h-60z" fill="#0a7c86"/><path d="M312 116h98"/><g transform="rotate(12 350 66)"><rect x="332" y="44" width="36" height="42" rx="5" fill="#ff7a59"/></g></g></svg>
+<p>Android akan minta izin <b>akses semua file</b>. Aplikasi ini nggak punya izin internet, jadi isi HP kamu nggak bisa dikirim ke mana pun.</p>
+<button class="main" id="grant">Beri izin</button></div></header></section>
+
+<section id="home" hidden><header><div class="in"><h1 id="big"></h1><p id="sub"></p><div class="disk"><i id="used"></i><b id="can"></b></div><p class="small" style="color:#17160f" id="disk"></p>
+<div class="prog" id="prog"><span id="pt"></span><div><i id="pb"></i></div></div><button class="main" id="safe"></button></div></header>
+<div class="in"><div id="cats"></div><div class="foot"><label class="small">File dianggap lama setelah<select id="age"><option value="30">1 bulan<option value="90">3 bulan<option value="180">6 bulan<option value="365">1 tahun</select></label>
+<p class="small" id="imp"></p><button class="line" id="bin">Buka Sampah</button><button class="line" id="unkeep" hidden></button><button class="line" id="again">Pindai ulang</button></div></div></section>
+
+<section id="page" hidden><div class="top"><div class="in"><button id="back" aria-label="Kembali" style="font-size:22px;padding:4px 12px">←</button><h2 id="title"></h2><button id="all" style="color:var(--teal)"></button></div></div>
+<div class="in"><p class="small" id="hint" style="padding-top:12px"></p><div id="binact" class="row" style="margin-top:12px" hidden><button class="line" style="color:var(--red)" id="wipe7">Hapus yang sudah 7 hari</button><button class="line" style="color:var(--red)" id="wipe">Kosongkan</button></div><div id="list"></div></div></section>
+
+<div class="act" id="act" hidden><div class="in"><span id="cnt"></span><button class="main" id="go"></button></div></div>
+<div id="view" hidden><div id="stage"></div><div id="info"><h3 id="vw"></h3><p class="small" id="vn" style="overflow-wrap:anywhere;margin-top:4px"></p><div class="row" id="vmore"></div><div class="row"><button class="line" id="vk"></button><button class="main" id="vd"></button></div></div></div>
+<dialog id="ask"><h2 id="ah"></h2><p id="ap"></p><div class="row"><button class="line" id="no">Batal</button><button class="main" id="yes"></button></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>{
+const $=i=>document.getElementById(i),A=window.App,PAGE=40;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=n=>n.toLocaleString('id-ID');
+const size=b=>{const u=['B','KB','MB','GB','TB'];let i=0;while(b>=1000&&i<4){b/=1000;i++}return b.toLocaleString('id-ID',{maximumFractionDigits:i>2?1:0})+' '+u[i]};
+const day=t=>new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}),sum=l=>l.reduce((t,f)=>t+f.s,0);
+const CATS=[['dobel','File dobel','Isinya sama persis. Satu salinan selalu disimpan.'],['buram','Foto buram atau gelap','Cek dulu, siapa tahu momennya penting.'],['mirip','Foto mirip','Jepretan beruntun. Yang paling tajam disimpan.'],['ucapan','Gambar ucapan','Selamat pagi, Jumat berkah, dan sejenisnya.'],['screenshot','Screenshot lama','Yang berisi teks penting sudah aku sisihkan.'],['wa','Media WhatsApp lama','Kalau dihapus, nggak bisa dibuka lagi dari chat.'],['video','Video besar','Paling cepat bikin lega.'],['apk','Pemasang aplikasi','File APK sisa pemasangan.'],['unduhan','Unduhan lama','Dokumen dan file yang lama di folder Download.'],['sisa','Sisa sementara','File yang nggak ada gunanya lagi.']];
+const PIC=new Set(['dobel','buram','mirip','ucapan','screenshot','wa','video']);
+let L=[],B=[],sel=new Set(),scr='',cat='',shown=PAGE,ver=-1,st={},cur=[],vi=-1,io=null,cbs={},cid=0,busy=false;
+window.answered=(i,r)=>{cbs[i]?.(r);delete cbs[i]};const call=(f,...a)=>new Promise(r=>{cbs[++cid]=r;A[f](cid,...a)});
+const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,4500)};
+const ask=(h,p,y,red)=>new Promise(r=>{const d=$('ask');$('ah').textContent=h;$('ap').textContent=p;$('yes').textContent=y;$('yes').style.background=red?'var(--red)':'';d.returnValue='';d.onclose=()=>r(d.returnValue=='y');d.showModal()});
+$('yes').onclick=()=>$('ask').close('y');$('no').onclick=()=>$('ask').close('');
+const thumb=(f,b)=>`<span>${esc((f.n.split('.').pop()||'file').slice(0,5).toUpperCase())}</span>${f.k||/\.apk$/i.test(f.n)?`<img loading="lazy" alt="" src="/${b?'s':''}kecil/${f.i}">`:''}`;
+document.addEventListener('error',e=>{if(e.target.tagName=='IMG')e.target.remove()},true);
+
+function home(){
+  const any=sum(L),safe=L.filter(f=>f.a);
+  $('big').textContent=st.run&&!L.length?'Sebentar, aku cek dulu isi HP kamu':L.length?'Aku nemu '+size(any)+' yang mungkin bisa dihapus':'HP kamu sudah rapi';
+  $('sub').textContent=L.length?num(L.length)+' file dari '+num(st.files)+' yang ada di HP.':num(st.files||0)+' file sudah dicek.';
+  $('used').style.width=(st.disk-st.free-any)/st.disk*100+'%';$('can').style.width=any/st.disk*100+'%';
+  $('disk').textContent='Sisa memori '+size(st.free||0)+' dari '+size(st.disk||0);
+  $('safe').hidden=!safe.length;$('safe').textContent='Bersihkan '+size(sum(safe))+' yang aman';
+  $('cats').innerHTML=CATS.map(([k,n,d])=>{const l=L.filter(f=>f.c==k);if(!l.length)return'';const ok=l.every(f=>f.a);return`<button class="cat" data-c="${k}"><span class="t"><h2>${n}</h2><b>${size(sum(l))}</b></span><span class="small">${num(l.length)} file. ${d}</span> <span class="tag ${ok?'ok':''}">${ok?'Aman dihapus':'Cek dulu'}</span>${PIC.has(k)?`<span class="strip">${[...l].sort((a,b)=>b.s-a.s).slice(0,4).map(f=>`<span class="th">${thumb(f)}</span>`).join('')}</span>`:''}</button>`}).join('')||(st.run?'':'<p class="empty">Nggak ada yang perlu dihapus sekarang.</p>');
+  $('imp').textContent=st.important?num(st.important)+' gambar lama nggak aku sarankan karena kelihatannya berisi teks penting, misalnya bukti transfer atau tiket.':'';
+  $('age').value=st.age;$('unkeep').hidden=!st.kept;$('unkeep').textContent='Tampilkan lagi '+num(st.kept||0)+' file yang kamu simpan'}
+function page(){
+  const bin=scr=='bin';cur=bin?B:L.filter(f=>f.c==cat);const c=CATS.find(c=>c[0]==cat);if(!bin)cur=[...cur].sort((a,b)=>b.s-a.s);
+  $('title').textContent=bin?'Sampah':c[1];$('binact').hidden=!bin||!B.length;
+  $('hint').textContent=bin?(B.length?num(B.length)+' file, '+size(sum(B))+'. Memori baru lega setelah dihapus dari sini.':'Sampah kosong. File yang kamu buang masuk ke sini dulu dan masih bisa dibalikin.'):cur.length?'Ketuk gambarnya untuk melihat lebih besar.':'Semua di sini sudah beres.';
+  const g=!bin&&PIC.has(cat)&&cur.some(f=>f.k=='img'||f.k=='vid');
+  $('list').className=g?'grid':'rows';
+  $('list').innerHTML=cur.slice(0,shown).map((f,i)=>{const ck=`<button class="ck" data-k="${f.i}" aria-pressed="${sel.has(f.i)}" aria-label="Pilih ${esc(f.n)}"><i></i></button>`,w=bin?'Dibuang '+day(f.d)+'. Asal: '+(f.p.split('/').slice(0,-1).join('/')||'penyimpanan utama'):f.w;
+    return g?`<div class="it"><div class="pic"><button class="th" data-v="${i}" aria-label="Lihat ${esc(f.n)}">${thumb(f)}</button>${ck}</div><div class="w">${esc(w)}</div><div class="n">${size(f.s)}, ${day(f.d)}</div></div>`
+    :`<div class="it"><button class="th" data-v="${i}" aria-label="Lihat ${esc(f.n)}">${thumb(f,bin)}</button><div><div style="overflow-wrap:anywhere;font-weight:500">${esc(f.n)}</div><div class="w">${esc(w)}</div><div class="n">${size(f.s)}</div></div>${ck}</div>`}).join('')+(cur.length>shown?'<div id="more" style="height:60px"></div>':'');
+  io?.disconnect();if($('more')){io=new IntersectionObserver(e=>{if(e[0].isIntersecting){shown+=PAGE;page()}},{rootMargin:'600px'});io.observe($('more'))}
+  marks()}
+function marks(){for(const b of document.querySelectorAll('[data-k]'))b.setAttribute('aria-pressed',sel.has(+b.dataset.k));
+  const l=(scr=='bin'?B:L).filter(f=>sel.has(f.i));$('act').hidden=!l.length||scr=='home';$('cnt').textContent=num(l.length)+' file, '+size(sum(l));$('go').textContent=scr=='bin'?'Balikin':'Buang ke Sampah';
+  $('all').hidden=!cur.length;$('all').textContent=cur.length&&cur.every(f=>sel.has(f.i))?'Batal pilih':'Pilih semua'}
+function show(s){scr=s;for(const i of['gate','home','page'])$(i).hidden=i!=(s=='cat'||s=='bin'?'page':s);if(s=='home')home();else if(s!='gate')page();if(s=='home'||s=='gate')$('act').hidden=true}
+const enter=s=>{sel.clear();shown=PAGE;show(s);scrollTo(0,0)};
+
+/* pratinjau */
+async function view(i){if(i<0||i>=cur.length)return close();vi=i;const f=cur[i],bin=scr=='bin',s=bin?'s':'';$('view').hidden=false;
+  const fig=(x,t)=>`<figure><img alt="" src="/${s}besar/${x.i}">${t?`<figcaption>${t}</figcaption>`:''}</figure>`,draw=f.k=='img'||f.k=='vid'||/\.(pdf|apk)$/i.test(f.n);
+  $('stage').innerHTML=draw?(f.k2&&(f.k=='img'||f.k=='vid')?fig(f,'Disarankan dibuang')+fig(f.k2,'Disimpan'):fig(f)):`<figure><h2>${esc(f.n.split('.').pop().toUpperCase())}</h2></figure>`;
+  $('vw').textContent=bin?'Ada di Sampah sejak '+day(f.d):f.w;$('vn').textContent=f.n+', '+size(f.s)+(bin?'':', '+day(f.d))+' • '+f.p.split('/').slice(0,-1).join('/')+' • '+(i+1)+' dari '+num(cur.length);
+  $('vmore').innerHTML=(f.k=='vid'||f.k=='aud'?'<button class="line" data-play>Putar</button>':'')+(!bin&&f.k!='img'&&f.k!='vid'?'<button class="line" data-open>Buka di aplikasi lain</button>':'');
+  $('vk').textContent=bin?'Lewati':'Simpan';$('vd').textContent=bin?'Balikin':sel.has(f.i)?'Dipilih, lanjut':'Buang';
+  if(/\.(txt|csv)$/i.test(f.n)){const t=await(await fetch('/'+s+'teks/'+f.i)).text();if(vi==i)$('stage').innerHTML='<pre>'+esc(t)+'</pre>'}}
+function close(){$('view').hidden=true;vi=-1;page()}
+$('vmore').onclick=e=>{const f=cur[vi];if(e.target.matches('[data-play]'))A.play(f.i,scr=='bin');if(e.target.matches('[data-open]'))A.openWith(f.i)};
+$('vd').onclick=()=>{sel.add(cur[vi].i);view(vi+1)};
+$('vk').onclick=()=>{const f=cur[vi];sel.delete(f.i);if(scr=='bin')return view(vi+1);A.keep(f.i);L=L.filter(x=>x!==f);cur.splice(vi,1);toast('Oke, file ini nggak aku sarankan lagi.');view(vi)};
+
+/* aksi */
+async function trash(l){if(busy||!l.length)return;const wa=l.some(f=>/whatsapp/i.test(f.p));
+  if(!await ask('Buang '+num(l.length)+' file?','Total '+size(sum(l))+' masuk Sampah dan masih bisa dibalikin.'+(wa?'\n\nMedia WhatsApp yang dibuang nggak bisa dibuka lagi dari chat.':''),'Buang'))return;
+  busy=true;const r=await call('trash',JSON.stringify(l.map(f=>f.i)));busy=false;sel.clear();await pull(true);show(scr);
+  toast(num(r.ok||0)+' file ('+size(r.bytes||0)+') masuk Sampah.'+(r.fail?' '+num(r.fail)+' gagal dan tetap di tempatnya.':''))}
+async function bins(){B=await call('bins');if(!Array.isArray(B))B=[]}
+async function wipe(l){if(!l.length)return toast('Belum ada yang sudah 7 hari.');if(!await ask('Hapus '+num(l.length)+' file selamanya?',size(sum(l))+' akan hilang permanen dan nggak bisa dibalikin.','Hapus permanen',true))return;
+  const r=await call('wipe',JSON.stringify(l.map(f=>f.i)));await bins();sel.clear();await pull(true);show('bin');toast(size(r.bytes||0)+' memori sudah lega.'+(r.fail?' '+num(r.fail)+' gagal dihapus.':''))}
+$('go').onclick=async()=>{if(scr=='bin'){const r=await call('restore',JSON.stringify([...sel]));await bins();sel.clear();show('bin');A.scan();poll();return toast(num(r.ok||0)+' file balik ke tempat asalnya.'+(r.fail?' '+num(r.fail)+' gagal.':''))}trash(L.filter(f=>sel.has(f.i)))};
+$('safe').onclick=()=>trash(L.filter(f=>f.a));
+$('all').onclick=()=>{const e=cur.every(f=>sel.has(f.i));cur.forEach(f=>e?sel.delete(f.i):sel.add(f.i));marks()};
+$('list').onclick=e=>{const k=e.target.closest('[data-k]'),v=e.target.closest('[data-v]');if(k){const i=+k.dataset.k;sel.has(i)?sel.delete(i):sel.add(i);marks()}else if(v)view(+v.dataset.v)};
+$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;enter('cat')}};
+$('bin').onclick=async()=>{await bins();enter('bin')};$('wipe').onclick=()=>wipe(B);$('wipe7').onclick=()=>wipe(B.filter(f=>Date.now()-f.d>6048e5));
+$('again').onclick=()=>{A.scan();scrollTo(0,0);poll()};$('age').onchange=()=>{A.age(+$('age').value);poll()};$('unkeep').onclick=()=>{A.clearKept();pull(true)};
+$('grant').onclick=()=>A.ask();$('back').onclick=()=>goBack();
+window.goBack=()=>{if($('ask').open){$('ask').close('');return true}if(vi>=0){close();return true}if(scr=='cat'||scr=='bin'){enter('home');return true}return false};
+
+/* sinkron dengan mesin penilai */
+async function pull(force){st=JSON.parse(A.state());const p=$('prog');p.hidden=!st.run;
+  if(st.run){$('pt').textContent=st.phase+(st.total?' '+num(st.done)+' dari '+num(st.total):st.done?' '+num(st.done):'')+(L.length?'. Saran di bawah sudah bisa dipakai.':'');$('pb').style.width=st.total?st.done/st.total*100+'%':'8%'}
+  if(force||st.v!=ver){ver=st.v;L=JSON.parse(A.list());const ids=new Set((scr=='bin'?B:L).map(f=>f.i));for(const i of sel)if(!ids.has(i))sel.delete(i);
+    if(scr=='home')home();else if(scr=='cat'&&vi<0&&!sel.size&&scrollY<80&&!$('ask').open)page()}}
+async function poll(){clearTimeout(poll.t);await pull();A.awake(st.run);if(st.run)poll.t=setTimeout(poll,700);else if(scr=='home')home()}
+window.resumed=()=>{if(!A.access())return show('gate');if(scr=='gate'||!scr){show('home');A.scan()}poll()};
+resumed();
+}</script></body></html>
