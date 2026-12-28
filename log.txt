@@ -1,0 +1,90 @@
+tar: settime 1798427604 ./Android/media/: Operation not permitted
+tar: settime 1798427604 ./Android/: Operation not permitted
+tar: settime 1798427604 ./: Operation not permitted
+tar: had errors
+
+31 file di HP
+LULUS semua file uji tersalin []
+LULUS minta izin dulu 
+LULUS pengaturan izin terbuka mCurrentFocus=Window{4be386a u0 com.android.settings/com.android.settings.spa.SpaActivity}
+pindai 59 dtk {"run":false,"phase":"","done":11,"total":11,"v":4,"files":30,"disk":6228115456,"free":4806819840,"important":2,"kept":0,"age":90}
+  [apk aman] Download/beres.apk: File pemasang Beres HP. Aplikasinya sudah terpasang, jadi file ini nggak dipakai lagi.
+  [buram] DCIM/Camera/IMG_20260204_101500.jpg: Fotonya buram. Ketajamannya cuma 5 dari 100, foto yang jelas biasanya di atas 25.
+  [buram] DCIM/Camera/IMG_20260201_101500.jpg: Fotonya buram. Ketajamannya cuma 6 dari 100, foto yang jelas biasanya di atas 25.
+  [buram] DCIM/Camera/IMG_20260301_090000.jpg: Fotonya hampir gelap total, mungkin kepencet.
+  [buram] DCIM/Camera/IMG_20260203_101500.jpg: Fotonya buram. Ketajamannya cuma 5 dari 100, foto yang jelas biasanya di atas 25.
+  [buram] DCIM/Camera/IMG_20260202_101500.jpg: Fotonya buram. Ketajamannya cuma 5 dari 100, foto yang jelas biasanya di atas 25.
+  [dobel aman] Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/Sent/IMG-20260110-WA0001.jpg: Isinya sama persis dengan “IMG_20260101_101500.jpg” di folder Camera. Yang itu disimpan.
+  [mirip] DCIM/Camera/IMG_20260104_120000.jpg: Mirip dengan “IMG_20260104_120003.jpg”, dan yang itu lebih tajam.
+  [screenshot] Pictures/Screenshots/Screenshot_20260116_080000.png: Screenshot dari 11 bulan lalu. Ada teksnya, tapi nggak kelihatan penting.
+  [sisa aman] Download/putus.crdownload: Sisa unduhan atau file sementara yang nggak selesai.
+  [ucapan] Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/IMG-20260111-WA0002.jpg: Gambar ucapan, bukan foto. Dikirim 11 bulan lalu.
+  [unduhan] Download/catatan.txt: Diunduh 11 bulan lalu dan masih di folder Download.
+  [unduhan] Download/lama.zip: Diunduh 11 bulan lalu. Biasanya ZIP nggak perlu lagi setelah diekstrak.
+  [video] Movies/film.mp4: Video besar dari 11 bulan lalu. Pindahkan ke laptop atau Drive dulu kalau masih perlu.
+  [wa] Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Voice Notes/202601/PTT-20260114-WA0005.opus: Pesan suara atau audio WhatsApp dari 11 bulan lalu. Kalau dihapus, nggak bisa dibuka lagi dari chat.
+  [wa] Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/IMG-20260113-WA0004.jpg: Gambar WhatsApp dari 11 bulan lalu. Kalau dihapus, nggak bisa dibuka lagi dari chat.
+LULUS foto tajam 1 dibiarkan None
+LULUS foto buram 1 ketemu buram
+LULUS foto tajam 2 dibiarkan None
+LULUS foto buram 2 ketemu buram
+LULUS foto tajam 3 dibiarkan None
+LULUS foto buram 3 ketemu buram
+LULUS foto tajam 4 dibiarkan None
+LULUS foto buram 4 ketemu buram
+LULUS foto gelap 
+LULUS latar blur dibiarkan 
+LULUS foto mirip: yang kurang tajam ('mirip', None)
+LULUS dobel 
+LULUS gambar ucapan ucapan
+LULUS bukti transfer dilindungi 
+LULUS tiket dilindungi 
+LULUS screenshot lama 
+LULUS WhatsApp lama 
+LULUS video besar 
+LULUS unduhan 
+LULUS sisa 
+LULUS APK terpasang 
+LULUS cadangan chat, file tersembunyi, dan data aplikasi lain dibiarkan 
+LULUS nggak ada galat JS 
+LULUS pratinjau buram tampil 
+LULUS pratinjau mirip tampil 
+LULUS tombol kembali Android 
+3 file (17 MB) masuk Sampah.
+LULUS hanya yang aman masuk Sampah []
+LULUS file lain nggak tersentuh 
+3 file balik ke tempat asalnya.
+LULUS semua balik utuh 
+LULUS tanggal file tetap 
+pindai ulang 2.2 dtk (termasuk jeda tes)
+17 MB memori sudah lega.
+LULUS hapus permanen hanya yang dipilih 
+LULUS file yang disimpan nggak disarankan lagi IMG_20260201_101500.jpg
+6 detik setelah mulai: Menilai foto 1083 / 3017 dari 3027 file
+3.000 foto selesai dinilai dalam 21 dtk
+pindai ulang 3.000 foto: 1.4 dtk
+LULUS pindai ulang cepat 1.3511786460876465
+LULUS nggak ada crash 
+12-28 03:13:47.647   598   598 E CertificateTransparencyDownloader: java.security.GeneralSecurityException: Public key not in allowlist
+12-28 03:13:47.972  1976  2951 E PackagePolicyHandler: java.lang.SecurityException: Caller does not have the required permissions for this user. Permission required: android.permission.MANAGE_DEVICE_POLICY_APPS_CONTROL.
+12-28 03:14:02.650  2655  3495 W TransportRuntime: Transport backend 'cct' is not registered
+12-28 03:14:02.661  2655  3495 W TransportRuntime: Transport backend 'cct' is not registered
+12-28 03:14:02.767  2655  3495 W TransportRuntime: Transport backend 'cct' is not registered
+12-28 03:14:09.207  2655  3495 W TransportRuntime: Transport backend 'cct' is not registered
+12-28 03:14:09.211  2655  3495 W TransportRuntime: Transport backend 'cct' is not registered
+12-28 03:14:18.551  1565  3276 E FirstPartyBroadcaster: java.lang.SecurityException: GoogleCertificatesRslt: callingPackage not found (go/gsrlt)
+12-28 03:14:18.696  1017  1172 E ServiceManager: java.lang.SecurityException: SELinux denied for service.
+12-28 03:14:20.272   598  1480 W WifiService: Permission violation - getConfiguredNetworks not allowed for uid=10136, packageName=com.google.android.settings.intelligence, reason=java.lang.SecurityException: UID 10136 has no location permission
+12-28 03:14:31.318  3984  4304 E GoogleApiManager: java.lang.SecurityException: Unknown calling package name 'com.google.android.gms'.
+12-28 03:14:34.225  2655  3495 W TransportRuntime: Transport backend 'cct' is not registered
+12-28 03:14:41.795  3984  4304 E GoogleApiManager: java.lang.SecurityException: Unknown calling package name 'com.google.android.gms'.
+12-28 03:14:43.755  2655  3495 W TransportRuntime: Transport backend 'cct' is not registered
+12-28 03:14:43.756  2655  3495 W TransportRuntime: Transport backend 'cct' is not registered
+12-28 03:15:34.370  1616  1733 V MediaProvider: Deleted backup of old file path: /storage/emulated/0/.BeresHP/1798427725290/Download/beres.apk
+12-28 03:15:34.372  1616  1733 V MediaProvider: Deleted backup of old file path: /storage/emulated/0/.BeresHP/1798427725290/Download/putus.crdownload
+12-28 03:15:34.379  1616  1733 V MediaProvider: Deleted backup of old file path: /storage/emulated/0/.BeresHP/1798427725290/Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/Sent/IMG-20260110-WA0001.jpg
+12-28 03:15:49.674  1616  2021 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.android.shell. Reason: owned_database_row_deleted:/storage/emulated/0/.BeresHP/1798427743372/Download/beres.apk
+12-28 03:15:55.519   598  1708 W BinderNative: java.lang.SecurityException: Specified package "com.google.android.googlequicksearchbox" under uid 1000 but it is not
+
+
+HASIL: SEMUA LULUS
